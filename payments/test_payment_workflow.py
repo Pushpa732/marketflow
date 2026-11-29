@@ -78,11 +78,11 @@ class MarkAsPaidTests(PaymentActionTestBase):
                 self.act(order, "paid")
                 self.assertEqual(self.payment(order).status, Payment.Status.PAID)
 
-    def test_rejected_or_cancelled_order_cannot_be_marked_paid(self):
-        self.login("seller1")
-        for status in [Order.Status.REJECTED, Order.Status.CANCELLED]:
+        def test_rejected_or_cancelled_order_cannot_be_marked_paid(self):
+         self.login("seller1")
+        for number, status in enumerate([Order.Status.REJECTED, Order.Status.CANCELLED]):
             with self.subTest(status=status):
-                order = self.bkash_order(status=status)
+                order = self.bkash_order(transaction_id=f"CLOSED{number}XYZ", status=status)
                 self.act(order, "paid")
                 self.assertEqual(self.payment(order).status, Payment.Status.PENDING)
 

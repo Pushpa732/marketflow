@@ -62,3 +62,16 @@ If any step fails, nothing is saved. The cart is cleared only after all orders a
 
 - Stock is checked at placement but reduced only when the seller confirms, so two customers can place orders for the last item. The seller's confirmation checks stock again, and the second order cannot be confirmed.
 - Database row locking is applied on production databases such as PostgreSQL. The development database (SQLite) serializes writes by itself.
+
+## Delivery
+
+Every order can have one delivery record with a courier, a tracking number, an optional note for the customer, a delivery status, and the shipping and delivery dates. The delivery status is separate from the order status and the payment status.
+
+| Delivery status | Meaning |
+|---|---|
+| Preparing | Details entered, not yet shipped |
+| On the way | Set when the seller marks the order as shipped |
+| Delivered | Set when the seller marks the order as completed |
+| Delivery failed | Recorded by the seller while the order is shipped; completion is blocked until the delivery is retried |
+
+Rules: delivery details can be entered only while the order is confirmed, processing, or shipped. Marking an order as shipped needs a courier name. The courier name cannot be removed once the order is shipped. The system records the details typed by the seller; it is not connected to any courier company.

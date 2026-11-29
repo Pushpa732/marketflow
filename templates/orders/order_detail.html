@@ -49,6 +49,32 @@
   </div>
 
   <div class="col-lg-4">
+    {% if order.status == "pending" %}
+      <div class="card mb-4 border-warning">
+        <div class="card-header">Cancel this order</div>
+        <div class="card-body">
+          <p class="small text-muted">You can cancel this order until the seller confirms it.</p>
+          <form method="post" action="{% url 'orders:cancel_order' order.order_number %}" onsubmit="return confirm('Cancel this order? This cannot be undone.');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger w-100">Cancel order</button>
+          </form>
+        </div>
+      </div>
+    {% elif order.status == "confirmed" or order.status == "processing" or order.status == "shipped" %}
+      <div class="card mb-4">
+        <div class="card-body">
+          <p class="small text-muted mb-0">
+            The seller has already confirmed this order, so it can no longer be cancelled here.
+            {% if order.shop.contact_phone %}
+              Please contact {{ order.shop.name }} on {{ order.shop.contact_phone }}.
+            {% else %}
+              Please contact {{ order.shop.name }}.
+            {% endif %}
+          </p>
+        </div>
+      </div>
+    {% endif %}
+
     <div class="card">
       <div class="card-header">Delivery details</div>
       <div class="card-body">
@@ -69,7 +95,19 @@
           <p class="mb-1">Method: <strong>{{ payment.get_method_display }}</strong></p>
           <p class="mb-2">Amount: <strong>৳ {{ payment.amount }}</strong></p>
 
-          {% if payment.method == "cod" %}
+          {% if order.status == "cancelled" or order.status == "rejected" %}
+            {% if payment.status == "paid" %}
+              <p class="small text-danger mb-0">
+                This order is {{ order.get_status_display|lower }}. Your payment was received, so please contact
+                {{ order.shop.name }}{% if order.shop.contact_phone %} on {{ order.shop.contact_phone }}{% endif %}
+                about your refund.
+              </p>
+            {% elif payment.status == "refunded" %}
+              <p class="small text-muted mb-0">This payment was refunded.</p>
+            {% else %}
+              <p class="small text-muted mb-0">This order is {{ order.get_status_display|lower }}, so no payment is needed.</p>
+            {% endif %}
+          {% elif payment.method == "cod" %}
             <p class="small text-muted mb-0">Pay ৳ {{ payment.amount }} in cash when your order is delivered.</p>
           {% elif payment.status == "paid" %}
             <p class="small text-success mb-0">
@@ -82,8 +120,6 @@
             </p>
           {% elif payment.status == "refunded" %}
             <p class="small text-muted mb-0">This payment was refunded.</p>
-          {% elif order.status == "rejected" or order.status == "cancelled" %}
-            <p class="small text-muted mb-0">This order is {{ order.get_status_display|lower }}, so no payment is needed.</p>
           {% else %}
             {% if payment_number %}
               <p class="small">
@@ -121,6 +157,8 @@
     {% endif %}
   </div>
 </div>
+
 {% include "delivery/_customer_card.html" %}
+
 <a href="{% url 'orders:order_list' %}" class="btn btn-outline-secondary mt-4">Back to my orders</a>
 {% endblock %}

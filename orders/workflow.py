@@ -112,3 +112,27 @@ def apply_seller_action(order_id, shop, action):
         order.save(update_fields=["status", "updated_at"])
 
     return order
+
+
+
+def cancel_pending_order(order_id, customer):
+    """Let a customer cancel their own order, but only while it is still pending."""
+    with transaction.atomic():
+        # Lock the order row. customer=customer makes sure it is the customer's own order.
+        order = Order.objects.select_for_update().filter(pk=order_id, customer=customer).first()
+        if order is None:
+            raise OrderTransitionError("Order not found.")
+
+        if order.status == Order.Status.CANCELLED:
+            raise OrderTransitionError("This order is already cancelled.")
+
+        if order.status != Order.Status.PENDING:
+            raise OrderTransitionError(
+                "This order can no longer be cancelled because it is "
+                f"{order.get_status_display().lower()}. Please contact the shop."
+            )
+
+        order.status = Order.Status.CANCELLED
+        order.save(update_fields=["status", "updated_at"])
+
+    return order

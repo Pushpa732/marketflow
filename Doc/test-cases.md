@@ -198,3 +198,20 @@
 | TC-133 | Separate statuses | FR-40 | Change the payment status of a confirmed order | Order status does not change | As expected | Pass |
 | TC-134 | Another seller's payment | FR-11, NFR-06 | Another seller posts a payment action | 404 Not Found, nothing changed | As expected | Pass |
 | TC-135 | Customer or visitor uses payment actions | NFR-02 | Send an action as a customer, then logged out | Access Denied, then login page | As expected | Pass |
+
+## Phase 6: Delivery and Tracking
+
+| ID | Scenario | Related Req. | Steps | Expected Result | Actual Result | Status |
+|---|---|---|---|---|---|---|
+| TC-136 | Enter delivery details | FR-44 | Seller confirms an order, then enters courier, tracking number, and a note | Saved and shown in the Delivery box | As expected | Pass |
+| TC-137 | Details only for active orders | FR-44 | Try to enter details for pending, rejected, cancelled, or completed orders | Refused, nothing saved | As expected | Pass |
+| TC-138 | Tracking number validation | NFR-04 | Enter a tracking number that is too short or has spaces | Rejected with a clear message | As expected | Pass |
+| TC-139 | Shipping needs a courier | FR-44 | Mark an order as shipped without a courier name | Refused with an explanation, status unchanged | As expected | Pass |
+| TC-140 | Shipping starts the delivery | FR-44 | Mark an order as shipped | Delivery becomes On the way with the shipping date | As expected | Pass |
+| TC-141 | Completing delivers | FR-44 | Mark a shipped order as completed | Delivery becomes Delivered with the date | As expected | Pass |
+| TC-142 | Failed delivery | FR-44 | Mark delivery as failed, then try to complete | Completion refused until the delivery is retried | As expected | Pass |
+| TC-143 | Retry delivery | FR-44 | Retry a failed delivery | Delivery returns to On the way | As expected | Pass |
+| TC-144 | Customer sees delivery | FR-45 | Customer opens a shipped order | Courier, tracking number, note, status, and dates shown | As expected | Pass |
+| TC-145 | Three separate statuses | FR-40, FR-44 | Ship and complete an order with a pending payment | Payment status does not change | As expected | Pass |
+| TC-146 | Another seller's delivery | FR-11, NFR-06 | Another seller opens or changes the delivery | 404 Not Found, nothing changed | As expected | Pass |
+| TC-147 | Customer or visitor uses delivery pages | NFR-02 | Open the seller delivery page as a customer, then logged out | Access Denied, then login page | As expected | Pass |
