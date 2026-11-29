@@ -150,6 +150,9 @@ class RejectTests(WorkflowTestBase):
 class StatusFlowTests(WorkflowTestBase):
     def test_an_order_can_go_through_every_step(self):
         order = self.make_order()
+        from delivery.models import Delivery
+
+        Delivery.objects.create(order=order, courier="Own delivery")
         self.login("seller1")
         for action, expected in [
             ("confirm", Order.Status.CONFIRMED),

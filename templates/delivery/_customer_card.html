@@ -1,0 +1,37 @@
+{% with delivery=order.delivery %}
+  {% if order.status != "pending" and order.status != "rejected" and order.status != "cancelled" %}
+    <div class="card mt-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Delivery</span>
+        {% if delivery %}{% include "delivery/_status_badge.html" %}{% endif %}
+      </div>
+      <div class="card-body">
+        {% if delivery %}
+          {% if delivery.courier %}
+            <p class="mb-1">Courier: <strong>{{ delivery.courier }}</strong></p>
+          {% endif %}
+          {% if delivery.tracking_number %}
+            <p class="mb-1">Tracking number: <strong>{{ delivery.tracking_number }}</strong></p>
+          {% endif %}
+          {% if delivery.shipped_at %}
+            <p class="small text-muted mb-1">Shipped on {{ delivery.shipped_at|date:"d M Y" }}</p>
+          {% endif %}
+          {% if delivery.status == "delivered" and delivery.delivered_at %}
+            <p class="small text-success mb-1">Delivered on {{ delivery.delivered_at|date:"d M Y" }}</p>
+          {% endif %}
+          {% if delivery.status == "failed" %}
+            <p class="small text-danger mb-1">The delivery could not be completed. Please contact {{ order.shop.name }}.</p>
+          {% endif %}
+          {% if delivery.note %}
+            <p class="small mb-0">Note from the seller: {{ delivery.note }}</p>
+          {% endif %}
+          {% if not delivery.courier and not delivery.tracking_number and not delivery.note and delivery.status == "preparing" %}
+            <p class="small text-muted mb-0">Your order is being prepared.</p>
+          {% endif %}
+        {% else %}
+          <p class="small text-muted mb-0">Your order has not been shipped yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+{% endwith %}

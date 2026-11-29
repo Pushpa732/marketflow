@@ -12,6 +12,7 @@ urlpatterns = [
     path("cart/", include("cart.urls")),
     path("", include("orders.urls")),
     path("", include("payments.urls")),
+    path("", include("delivery.urls")),
     path("", include("marketplace.urls")),
 ]
 

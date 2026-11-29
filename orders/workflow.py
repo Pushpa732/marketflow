@@ -1,7 +1,9 @@
 from django.db import transaction
 from django.db.models import F
+from django.utils import timezone
 
 from catalog.models import Product
+from delivery.models import Delivery
 
 from .models import Order
 
@@ -56,6 +58,31 @@ def _deduct_stock(order):
         Product.objects.filter(pk=product_id).update(stock=F("stock") - quantity)
 
 
+def _start_delivery(order):
+    """Shipping needs a courier name. The delivery becomes 'On the way'."""
+    delivery = Delivery.objects.select_for_update().filter(order=order).first()
+    if delivery is None or not delivery.courier:
+        raise OrderTransitionError(
+            "Enter the courier name in the delivery details before marking the order as shipped."
+        )
+    delivery.status = Delivery.Status.IN_TRANSIT
+    delivery.shipped_at = timezone.now()
+    delivery.save(update_fields=["status", "shipped_at", "updated_at"])
+
+
+def _finish_delivery(order):
+    """Completing the order marks the delivery as delivered, unless it failed."""
+    delivery, _ = Delivery.objects.select_for_update().get_or_create(order=order)
+    if delivery.status == Delivery.Status.FAILED:
+        raise OrderTransitionError(
+            "The delivery failed. Retry the delivery or contact the customer "
+            "before completing the order."
+        )
+    delivery.status = Delivery.Status.DELIVERED
+    delivery.delivered_at = timezone.now()
+    delivery.save(update_fields=["status", "delivered_at", "updated_at"])
+
+
 def apply_seller_action(order_id, shop, action):
     """Carry out a seller action on an order of this shop. Returns the updated order."""
     if action not in SELLER_ACTIONS:
@@ -76,6 +103,10 @@ def apply_seller_action(order_id, shop, action):
 
         if action == "confirm":
             _deduct_stock(order)
+        elif action == "ship":
+            _start_delivery(order)
+        elif action == "complete":
+            _finish_delivery(order)
 
         order.status = new_status
         order.save(update_fields=["status", "updated_at"])

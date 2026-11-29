@@ -1,0 +1,30 @@
+{% with delivery=order.delivery %}
+  <div class="card mt-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span>Delivery</span>
+      {% if delivery %}{% include "delivery/_status_badge.html" %}{% endif %}
+    </div>
+    <div class="card-body">
+      {% if delivery %}
+        {% if delivery.courier %}<p class="mb-1">Courier: <strong>{{ delivery.courier }}</strong></p>{% endif %}
+        {% if delivery.tracking_number %}<p class="mb-1">Tracking number: <strong>{{ delivery.tracking_number }}</strong></p>{% endif %}
+        {% if delivery.note %}<p class="small mb-2">Note for the customer: {{ delivery.note }}</p>{% endif %}
+        {% if delivery.shipped_at %}<p class="small text-muted mb-1">Shipped on {{ delivery.shipped_at|date:"d M Y, H:i" }}</p>{% endif %}
+        {% if delivery.delivered_at %}<p class="small text-muted mb-1">Delivered on {{ delivery.delivered_at|date:"d M Y, H:i" }}</p>{% endif %}
+      {% else %}
+        <p class="small text-muted mb-2">No delivery details entered yet.</p>
+      {% endif %}
+
+      {% if order.status == "confirmed" or order.status == "processing" or order.status == "shipped" %}
+        <a href="{% url 'delivery:seller_delivery' order.order_number %}" class="btn btn-primary btn-sm">
+          {% if delivery %}Edit delivery details{% else %}Add delivery details{% endif %}
+        </a>
+        {% if order.status == "processing" and not delivery.courier %}
+          <p class="small text-muted mt-2 mb-0">Add the courier name before marking the order as shipped.</p>
+        {% endif %}
+      {% elif order.status == "pending" %}
+        <p class="small text-muted mb-0">Delivery details can be added after you confirm the order.</p>
+      {% endif %}
+    </div>
+  </div>
+{% endwith %}

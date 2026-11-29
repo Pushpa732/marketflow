@@ -1,0 +1,9 @@
+{% if delivery.status == "delivered" %}
+  <span class="badge bg-success">{{ delivery.get_status_display }}</span>
+{% elif delivery.status == "failed" %}
+  <span class="badge bg-danger">{{ delivery.get_status_display }}</span>
+{% elif delivery.status == "in_transit" %}
+  <span class="badge bg-primary">{{ delivery.get_status_display }}</span>
+{% else %}
+  <span class="badge bg-secondary">{{ delivery.get_status_display }}</span>
+{% endif %}
