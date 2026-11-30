@@ -75,3 +75,9 @@ Every order can have one delivery record with a courier, a tracking number, an o
 | Delivery failed | Recorded by the seller while the order is shipped; completion is blocked until the delivery is retried |
 
 Rules: delivery details can be entered only while the order is confirmed, processing, or shipped. Marking an order as shipped needs a courier name. The courier name cannot be removed once the order is shipped. The system records the details typed by the seller; it is not connected to any courier company.
+
+## Customer Cancellation
+
+A customer can cancel their own order only while it is Pending, that is, before the seller confirms it. The order becomes Cancelled. Stock is not changed, because it is reduced only at confirmation. The payment record is not changed; if a payment was already marked Paid, the customer is told to contact the shop about the refund, and the seller can mark the payment as Refunded.
+
+The customer's cancellation and the seller's confirmation both lock the order and check its status again, so if they happen at the same moment only one of them succeeds. After confirmation the customer must contact the shop.

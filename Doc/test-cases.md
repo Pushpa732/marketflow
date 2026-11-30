@@ -215,3 +215,32 @@
 | TC-145 | Three separate statuses | FR-40, FR-44 | Ship and complete an order with a pending payment | Payment status does not change | As expected | Pass |
 | TC-146 | Another seller's delivery | FR-11, NFR-06 | Another seller opens or changes the delivery | 404 Not Found, nothing changed | As expected | Pass |
 | TC-147 | Customer or visitor uses delivery pages | NFR-02 | Open the seller delivery page as a customer, then logged out | Access Denied, then login page | As expected | Pass |
+
+## Phase 6: Customer Cancellation
+
+| ID | Scenario | Related Req. | Steps | Expected Result | Actual Result | Status |
+|---|---|---|---|---|---|---|
+| TC-148 | Cancel a pending order | FR-38 | Customer opens a pending order and clicks Cancel order | Status Cancelled, success message | As expected | Pass |
+| TC-149 | Cancel after confirmation | FR-38 | Try to cancel a confirmed, processing, shipped, completed, or rejected order | Refused, status unchanged, customer told to contact the shop | As expected | Pass |
+| TC-150 | Cancel twice | FR-38 | Cancel the same order again | Refused with "already cancelled" | As expected | Pass |
+| TC-151 | Seller cannot confirm a cancelled order | FR-36 | Cancel an order, then try to confirm it | Refused, status stays Cancelled | As expected | Pass |
+| TC-152 | Confirmed first | FR-36, FR-38 | The seller confirms an order, then the customer tries to cancel | Cancellation refused | As expected | Pass |
+| TC-153 | Stock and payment untouched | FR-37, FR-40 | Cancel a pending order | Stock unchanged, payment unchanged | As expected | Pass |
+| TC-154 | Seller sees the change | FR-35 | Customer cancels; seller opens Orders | Order under the Cancelled tab, pending count reduced | As expected | Pass |
+| TC-155 | Paid order cancelled | FR-42 | Cancel an order whose payment is Paid | Customer told to ask for a refund; seller can mark it Refunded | As expected | Pass |
+| TC-156 | Another customer's order | FR-34, NFR-06 | Another customer posts a cancellation | 404 Not Found, status unchanged | As expected | Pass |
+| TC-157 | Seller or visitor cancels | NFR-02 | Send the cancellation as a seller, then logged out | Access Denied, then login page | As expected | Pass |
+
+## Phase 6: Order Life System Test
+
+| ID | Scenario | Related Req. | Steps | Expected Result | Actual Result | Status |
+|---|---|---|---|---|---|---|
+| TC-158 | Prepaid order from start to finish | FR-31 to FR-45 | Place a bKash order, confirm, enter the transaction ID, mark paid, add delivery, process, ship, complete | All three statuses end correctly, stock reduced once, customer sees the whole story | As expected | Pass |
+| TC-159 | Cash on delivery order | FR-42 | Confirm, try to mark paid early, ship, mark paid, complete | Paid is refused until shipped, then accepted | As expected | Pass |
+| TC-160 | Failed delivery | FR-44 | Ship, mark the delivery failed, try to complete, retry, complete | Completion refused until the retry | As expected | Pass |
+| TC-161 | Cancelled and rejected orders | FR-36, FR-38 | Cancel one order and reject another | Stock unchanged, no later confirmation possible | As expected | Pass |
+| TC-162 | Refund after cancellation | FR-42 | Mark a bKash payment paid, cancel the order, refund | Customer told about the refund, payment becomes Refunded | As expected | Pass |
+| TC-163 | Last items | FR-37 | Two orders need the last items | Only the first can be confirmed, stock never negative | As expected | Pass |
+| TC-164 | Cart from two shops | FR-31 | Order from two shops, each seller confirms their own order | Orders and stock are independent | As expected | Pass |
+| TC-165 | Isolation across the whole lifecycle | FR-11, NFR-06 | Another seller and another customer try every action | 404 Not Found, nothing changed | As expected | Pass |
+| TC-166 | Pending count | FR-48 | Place, confirm, and reject orders | The dashboard count follows | As expected | Pass |

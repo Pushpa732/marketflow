@@ -15,6 +15,7 @@ erDiagram
     PRODUCT |o--o{ ORDER_ITEM : "sold as"
     ORDER ||--|{ ORDER_ITEM : contains
     ORDER ||--o| PAYMENT : has
+    ORDER ||--o| DELIVERY : has
 
     USER {
         int id PK
@@ -111,27 +112,30 @@ erDiagram
         datetime created_at
         datetime updated_at
     }
-```
-
-## Planned Tables
-
-These tables belong to later phases and do not exist yet.
-
-```mermaid
-erDiagram
-    ORDER ||--o| DELIVERY : has
-    ORDER_ITEM ||--o| REVIEW : "reviewed in"
-    USER ||--o{ REVIEW : writes
-    SHOP ||--o{ REVIEW : receives
-
     DELIVERY {
         int id PK
         int order_id FK
         string courier
         string tracking_number
         string status
+        string note
+        datetime shipped_at
+        datetime delivered_at
+        datetime created_at
         datetime updated_at
     }
+```
+
+## Planned Tables
+
+This table belongs to a later phase and does not exist yet.
+
+```mermaid
+erDiagram
+    ORDER_ITEM ||--o| REVIEW : "reviewed in"
+    USER ||--o{ REVIEW : writes
+    SHOP ||--o{ REVIEW : receives
+
     REVIEW {
         int id PK
         int order_item_id FK
@@ -150,7 +154,8 @@ erDiagram
 | Shopping cart | Stored in the visitor's session, not in a table, so customers can shop before logging in |
 | Order snapshots | OrderItem keeps the product name and unit price; Order keeps the delivery charge, totals, and shipping details. Old orders never change when prices or addresses change. |
 | One order per shop | A cart with items from several shops creates one Order (with its own Payment) for each shop |
-| Separate statuses | Order status, payment status, and (planned) delivery status are stored separately |
+| Three separate statuses | Order status (Order), payment status (Payment), and delivery status (Delivery) are stored in separate tables |
 | Protected records | A customer or shop that has orders cannot be deleted (PROTECT) |
 | Product links | OrderItem.product is set to empty if a product is deleted; the copied name and price remain |
 | Payment | One Payment per Order. A transaction ID can be used only once per method. |
+| Delivery | One Delivery per Order, created when the seller enters delivery details or completes the order |
