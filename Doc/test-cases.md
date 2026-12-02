@@ -244,3 +244,18 @@
 | TC-164 | Cart from two shops | FR-31 | Order from two shops, each seller confirms their own order | Orders and stock are independent | As expected | Pass |
 | TC-165 | Isolation across the whole lifecycle | FR-11, NFR-06 | Another seller and another customer try every action | 404 Not Found, nothing changed | As expected | Pass |
 | TC-166 | Pending count | FR-48 | Place, confirm, and reject orders | The dashboard count follows | As expected | Pass |
+
+## Phase 7: Reviews (Rules and Data)
+
+| ID | Scenario | Related Req. | Steps | Expected Result | Actual Result | Status |
+|---|---|---|---|---|---|---|
+| TC-167 | Review a completed order | FR-46 | Create a review for an item of a completed order by its buyer | Review saved with shop, product, and customer copied from the order | As expected | Pass |
+| TC-168 | Order not completed | FR-46 | Try to review an item of a pending, confirmed, processing, shipped, rejected, or cancelled order | Refused with an explanation | As expected | Pass |
+| TC-169 | Not the buyer | FR-46, NFR-06 | Another customer tries to review the item | Refused, nothing saved | As expected | Pass |
+| TC-170 | One review per item | FR-46 | Review the same item twice | Second review refused | As expected | Pass |
+| TC-171 | Rating range | FR-46, NFR-04 | Try ratings 0, 6, text, empty | Refused by the code and by the database | As expected | Pass |
+| TC-172 | Comment length | NFR-04 | Send comments of 1000 and 1001 characters | 1000 accepted, 1001 refused | As expected | Pass |
+| TC-173 | Product deleted later | FR-46 | Delete the product after the review | Review stays, linked to the shop | As expected | Pass |
+| TC-174 | Shop and product rating | FR-47 | Create reviews with different ratings | Correct average (one decimal) and count | As expected | Pass |
+| TC-175 | Hidden reviews | FR-56 | Hide a review in the admin site | It is not counted in any rating | As expected | Pass |
+| TC-176 | Admin consistency check | NFR-07 | Create a review in the admin site with a wrong customer, wrong shop, or uncompleted order | Refused | As expected | Pass |
