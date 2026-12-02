@@ -1,0 +1,27 @@
+{% load review_tags %}
+{% if order.status == "completed" %}
+  <div class="card mt-4">
+    <div class="card-header">Your reviews</div>
+    <ul class="list-group list-group-flush">
+      {% for item in order.items.all %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <span>{{ item.product_name }}</span>
+          {% with review=item.review %}
+            {% if review %}
+              <span>
+                <span class="text-warning">{{ review.rating|stars }}</span>
+                {% if review.is_visible %}
+                  <a href="{% url 'reviews:write_review' item.pk %}" class="btn btn-outline-secondary btn-sm ms-2">Edit</a>
+                {% else %}
+                  <span class="badge bg-secondary ms-2">Hidden</span>
+                {% endif %}
+              </span>
+            {% else %}
+              <a href="{% url 'reviews:write_review' item.pk %}" class="btn btn-primary btn-sm">Write a review</a>
+            {% endif %}
+          {% endwith %}
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endif %}

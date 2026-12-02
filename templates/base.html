@@ -36,6 +36,7 @@
             {% endif %}
                        {% if user.is_customer %}
               <a class="nav-link" href="{% url 'orders:order_list' %}">My orders</a>
+                            <a class="nav-link" href="{% url 'reviews:my_reviews' %}">My reviews</a>
               <a class="nav-link" href="{% url 'customers:address_list' %}">My addresses</a>
             {% endif %}
             <span class="navbar-text me-3">Hello, {{ user.username }}</span>

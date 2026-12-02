@@ -1,0 +1,48 @@
+{% load review_tags %}
+<section class="mt-5" id="reviews">
+  <h4 class="mb-3">{{ heading }}</h4>
+
+  {% if summary.count %}
+    <div class="row g-4">
+      <div class="col-md-4">
+        <p class="display-6 mb-0">
+          {{ summary.average }}
+          <span class="text-warning fs-4">{{ summary.average|stars }}</span>
+        </p>
+        <p class="text-muted">{{ summary.count }} review{{ summary.count|pluralize }}</p>
+        {% for row in distribution %}
+          <div class="d-flex align-items-center small mb-1">
+            <span style="width:2.5rem;">{{ row.star }} ★</span>
+            <div class="progress flex-grow-1 mx-2" style="height:8px;">
+              <div class="progress-bar bg-warning" style="width: {{ row.percent }}%"></div>
+            </div>
+            <span class="text-end" style="width:2rem;">{{ row.count }}</span>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="col-md-8">
+        {% for review in reviews %}
+          <div class="border-bottom pb-3 mb-3">
+            <div>
+              <span class="text-warning">{{ review.rating|stars }}</span>
+              {% if show_product %}<strong class="ms-1">{{ review.order_item.product_name }}</strong>{% endif %}
+            </div>
+            {% if review.comment %}
+              <p class="mb-1">{{ review.comment|linebreaksbr }}</p>
+            {% endif %}
+            <p class="small text-muted mb-0">
+              {{ review.display_name }} &middot; <span class="badge bg-light text-dark">Verified buyer</span>
+              &middot; {{ review.created_at|date:"d M Y" }}
+            </p>
+          </div>
+        {% endfor %}
+        {% if summary.count > reviews|length %}
+          <p class="small text-muted">Showing the latest {{ reviews|length }} of {{ summary.count }} reviews.</p>
+        {% endif %}
+      </div>
+    </div>
+  {% else %}
+    <p class="text-muted">No reviews yet. Only customers who received their order can write a review.</p>
+  {% endif %}
+</section>

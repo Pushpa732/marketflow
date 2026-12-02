@@ -83,3 +83,29 @@ def create_review(customer, order_item_id, rating, comment=""):
                 )
         except IntegrityError:
             raise ReviewError("You have already reviewed this product.")
+
+            
+
+def update_review(customer, order_item_id, rating, comment=""):
+    """Change the rating and comment of the customer's own review."""
+    rating = _parse_rating(rating)
+    comment = _clean_comment(comment)
+
+    with transaction.atomic():
+        review = (
+            Review.objects.select_for_update()
+            .filter(order_item_id=order_item_id, customer=customer)
+            .first()
+        )
+        if review is None:
+            raise ReviewError("Review not found.")
+        if not review.is_visible:
+            raise ReviewError(
+                "This review was hidden by an administrator and can no longer be edited."
+            )
+
+        review.rating = rating
+        review.comment = comment
+        review.save(update_fields=["rating", "comment", "updated_at"])
+
+    return review

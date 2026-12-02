@@ -259,3 +259,20 @@
 | TC-174 | Shop and product rating | FR-47 | Create reviews with different ratings | Correct average (one decimal) and count | As expected | Pass |
 | TC-175 | Hidden reviews | FR-56 | Hide a review in the admin site | It is not counted in any rating | As expected | Pass |
 | TC-176 | Admin consistency check | NFR-07 | Create a review in the admin site with a wrong customer, wrong shop, or uncompleted order | Refused | As expected | Pass |
+
+## Phase 7: Review Screens
+
+| ID | Scenario | Related Req. | Steps | Expected Result | Actual Result | Status |
+|---|---|---|---|---|---|---|
+| TC-177 | Items waiting for review | FR-46 | Customer opens My reviews | Only completed, unreviewed items of the customer are listed | As expected | Pass |
+| TC-178 | Write a review | FR-46 | Choose a rating, add a comment, save | Review saved with shop, product, and customer from the order | As expected | Pass |
+| TC-179 | Invalid review input | NFR-04 | Send no rating, a rating of 0 or 6, or a 1001-character comment | Error shown, nothing saved | As expected | Pass |
+| TC-180 | Order not completed | FR-46 | Open the review page of an item from an uncompleted order | Redirected with an explanation | As expected | Pass |
+| TC-181 | Edit a review | FR-46 | Open the review again and change it | One review, updated | As expected | Pass |
+| TC-182 | Hidden review cannot be edited | FR-56 | Hide a review in the admin site, then try to edit it | Edit refused, review unchanged | As expected | Pass |
+| TC-183 | Ratings on shop and product pages | FR-47 | Open shop and product pages with reviews | Average, count, star chart, and latest reviews shown | As expected | Pass |
+| TC-184 | Reviewer privacy | NFR-06 | Open a page with a review | The reviewer's name is masked, with a Verified buyer label | As expected | Pass |
+| TC-185 | Hidden reviews | FR-56 | Hide a review | Not shown and not counted | As expected | Pass |
+| TC-186 | Script in a comment | NFR-04 | Write a comment containing a script | Shown as plain text | As expected | Pass |
+| TC-187 | Another customer's item | FR-34, NFR-06 | Open or post to another customer's review address | 404 Not Found, nothing saved | As expected | Pass |
+| TC-188 | Seller or visitor writes a review | NFR-02 | Open the review pages as a seller, then logged out | Access Denied, then login page | As expected | Pass |

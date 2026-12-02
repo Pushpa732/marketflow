@@ -21,6 +21,13 @@ Reviews let customers rate what they bought. They are trustworthy because only a
 
 The rating of a shop or a product is the average of its visible reviews, shown with one decimal, together with the number of reviews. A star distribution (how many reviews have 5, 4, 3, 2, and 1 stars) is available for display.
 
-## Planned screens (next step)
+## Screens
 
-A list of items waiting for a review, a review form for completed orders, and ratings and reviews on shop and product pages.
+| Screen | Who | What it does |
+|---|---|---|
+| My reviews | Customer | Lists items waiting for a review and the customer's own reviews |
+| Write or edit a review | Customer | Rating from 1 to 5 and an optional comment; posting again edits the same review |
+| Your reviews box on a completed order | Customer | Shows a Write a review button, or the stars and an Edit button |
+| Rating block on shop and product pages | Everyone | Average, number of reviews, star distribution, and the latest five reviews |
+
+A customer cannot edit a review that an administrator has hidden. Reviewer names are masked on public pages, and every review is labelled as coming from a verified buyer. Comments are escaped, so scripts typed into a review are shown as text and never run.

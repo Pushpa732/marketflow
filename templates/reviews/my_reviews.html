@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load review_tags %}
+
+{% block title %}My Reviews | MarketFlow{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">My reviews</h2>
+
+<h5>Waiting for your review</h5>
+{% if waiting %}
+  <ul class="list-group mb-4">
+    {% for item in waiting %}
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        <span>
+          {{ item.product_name }}
+          <span class="text-muted small">from {{ item.order.shop.name }} &middot; order {{ item.order.order_number }}</span>
+        </span>
+        <a href="{% url 'reviews:write_review' item.pk %}" class="btn btn-primary btn-sm">Write a review</a>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="text-muted mb-4">Nothing is waiting. You can review a product after your order is completed.</p>
+{% endif %}
+
+<h5>Your reviews</h5>
+{% if reviews %}
+  <ul class="list-group">
+    {% for review in reviews %}
+      <li class="list-group-item">
+        <div class="d-flex justify-content-between align-items-center">
+          <span>
+            <span class="text-warning">{{ review.rating|stars }}</span>
+            <strong class="ms-1">{{ review.order_item.product_name }}</strong>
+            <span class="text-muted small">from {{ review.shop.name }}</span>
+            {% if not review.is_visible %}<span class="badge bg-secondary">Hidden</span>{% endif %}
+          </span>
+          {% if review.is_visible %}
+            <a href="{% url 'reviews:write_review' review.order_item_id %}" class="btn btn-outline-secondary btn-sm">Edit</a>
+          {% endif %}
+        </div>
+        {% if review.comment %}<p class="mb-0 mt-1">{{ review.comment|linebreaksbr }}</p>{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="text-muted">You have not written any reviews yet.</p>
+{% endif %}
+{% endblock %}
