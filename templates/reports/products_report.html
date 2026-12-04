@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Product Report | MarketFlow{% endblock %}
+
+{% block content %}
+<h2 class="mb-3">Reports</h2>
+{% include "reports/_nav.html" with tab="products" %}
+
+<ul class="nav nav-pills mb-4">
+  {% for choice in day_choices %}
+    <li class="nav-item">
+      <a class="nav-link {% if choice == days %}active{% endif %}" href="?days={{ choice }}">Last {{ choice }} days</a>
+    </li>
+  {% endfor %}
+</ul>
+
+<h4>Best-selling products</h4>
+{% if best %}
+  <div class="table-responsive mb-5">
+    <table class="table table-striped align-middle">
+      <thead>
+        <tr>
+          <th>#</th><th>Product</th><th style="min-width:160px;">Units sold</th>
+          <th class="text-end">Orders</th><th class="text-end">Item sales</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in best %}
+          <tr>
+            <td>{{ row.rank }}</td>
+            <td>{{ row.name }}{% if row.deleted %} <span class="badge bg-secondary">Deleted product</span>{% endif %}</td>
+            <td>
+              {{ row.units }}
+              <div class="progress mt-1" style="height:5px;"><div class="progress-bar bg-success" style="width: {{ row.bar }}%"></div></div>
+            </td>
+            <td class="text-end">{{ row.orders }}</td>
+            <td class="text-end">৳ {{ row.revenue }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <p class="text-muted mb-5">No accepted orders in the last {{ days }} days.</p>
+{% endif %}
+
+<h4>Low stock</h4>
+<p class="text-muted small">Products at or below their alert level. "Sold" shows the units sold in the last {{ days }} days, to help you decide how much to restock.</p>
+{% if low %}
+  <div class="table-responsive">
+    <table class="table table-striped align-middle">
+      <thead>
+        <tr><th>Product</th><th class="text-end">In stock</th><th class="text-end">Alert level</th><th class="text-end">Sold ({{ days }} days)</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for product in low %}
+          <tr>
+            <td>
+              {{ product.name }}
+              {% if not product.is_published %}<span class="badge bg-secondary">Draft</span>{% endif %}
+            </td>
+            <td class="text-end">
+              {{ product.stock }}
+              {% if product.stock == 0 %}<span class="badge bg-danger">Out of stock</span>{% else %}<span class="badge bg-warning text-dark">Low</span>{% endif %}
+            </td>
+            <td class="text-end">{{ product.low_stock_threshold }}</td>
+            <td class="text-end">{{ product.sold_recently }}</td>
+            <td class="text-end"><a href="{% url 'catalog:product_edit' product.pk %}" class="btn btn-outline-primary btn-sm">Update stock</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="alert alert-success">No product is low on stock.</div>
+{% endif %}
+{% endblock %}

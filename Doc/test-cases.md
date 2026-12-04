@@ -276,3 +276,23 @@
 | TC-186 | Script in a comment | NFR-04 | Write a comment containing a script | Shown as plain text | As expected | Pass |
 | TC-187 | Another customer's item | FR-34, NFR-06 | Open or post to another customer's review address | 404 Not Found, nothing saved | As expected | Pass |
 | TC-188 | Seller or visitor writes a review | NFR-02 | Open the review pages as a seller, then logged out | Access Denied, then login page | As expected | Pass |
+
+## Phase 7: Reports and Insights
+
+| ID | Scenario | Related Req. | Steps | Expected Result | Actual Result | Status |
+|---|---|---|---|---|---|---|
+| TC-189 | What counts as a sale | FR-49 | Create orders in every status on one day | Only confirmed, processing, shipped, and completed orders count; rejected and cancelled orders are counted as lost | As expected | Pass |
+| TC-190 | Daily report | FR-49 | Open Reports | Last 30 days, empty days shown as zeros, totals equal the sum of the rows | As expected | Pass |
+| TC-191 | Chosen period | FR-49 | Choose start and end dates | Both days included, orders outside excluded | As expected | Pass |
+| TC-192 | Invalid dates | NFR-04 | Enter text, a start after the end, or a period over 366 days | Clear message, default period used | As expected | Pass |
+| TC-193 | Bangladesh dates | FR-49 | Orders at 23:30 and 00:30 around midnight | Counted on the correct local days | As expected | Pass |
+| TC-194 | Paid and not yet paid | FR-49 | Orders with paid, pending, and refunded payments | Paid counts only Paid payments | As expected | Pass |
+| TC-195 | Monthly report | FR-49 | Open the monthly view | Last 12 months, empty months shown | As expected | Pass |
+| TC-196 | CSV download | FR-49 | Click Download CSV | File with a header, one row per period, and a total row | As expected | Pass |
+| TC-197 | Report isolation | FR-11, NFR-06 | Compare two sellers' reports and files | Each sees only their own numbers | As expected | Pass |
+| TC-198 | Best sellers | FR-50 | Sell products, rename and delete some | Ranked by units, renamed once, deleted listed | As expected | Pass |
+| TC-199 | Low-stock list | FR-51 | Lower stock below the alert level | Product listed with recent sales; dashboard alert shown | As expected | Pass |
+| TC-200 | Customer list | FR-39 | Open the Customers tab | Customers with orders, spending, and a link to their orders | As expected | Pass |
+| TC-201 | Customer search and filter | FR-39 | Search by name or phone, use the Orders button | Matching customers; order list filtered | As expected | Pass |
+| TC-202 | Report access | NFR-02 | Open report pages as a visitor and as a customer | Login page, then Access Denied | As expected | Pass |
+| TC-203 | Phase 7 journey | FR-39, FR-46, FR-47, FR-49 to FR-51 | Complete orders, cancel one, write reviews, hide one | Reports, ratings, and customers all match the real data | As expected | Pass |

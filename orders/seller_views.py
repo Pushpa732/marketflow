@@ -52,7 +52,9 @@ def seller_order_list(request):
         orders = orders.filter(status=status)
     else:
         status = ""
-
+    customer_id = request.GET.get("customer", "")
+    if customer_id.isdigit():
+        orders = orders.filter(customer_id=int(customer_id))
     query = request.GET.get("q", "").strip()[:100]
     if query:
         orders = orders.filter(

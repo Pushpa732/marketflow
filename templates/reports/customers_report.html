@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Customers | MarketFlow{% endblock %}
+
+{% block content %}
+<h2 class="mb-3">Reports</h2>
+{% include "reports/_nav.html" with tab="customers" %}
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-6">
+    <input type="search" name="q" value="{{ query }}" class="form-control" placeholder="Search by customer name or phone" maxlength="100">
+  </div>
+  <div class="col-auto">
+    <button class="btn btn-primary" type="submit">Search</button>
+    {% if query %}<a href="{% url 'reports:customers_report' %}" class="btn btn-outline-secondary">Clear</a>{% endif %}
+  </div>
+</form>
+
+<p class="text-muted">{{ total }} customer{{ total|pluralize }}. Spending counts accepted orders only.</p>
+
+{% if page_obj %}
+  <div class="table-responsive">
+    <table class="table table-striped align-middle">
+      <thead>
+        <tr>
+          <th>Customer</th><th>Phone</th><th class="text-end">Orders</th>
+          <th class="text-end">Accepted</th><th class="text-end">Spent</th><th>Last order</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in page_obj %}
+          <tr>
+            <td>
+              {{ row.name }}
+              {% if row.returning %}<span class="badge bg-success">Returning</span>{% endif %}
+            </td>
+            <td>{{ row.phone }}</td>
+            <td class="text-end">{{ row.orders_count }}</td>
+            <td class="text-end">{{ row.accepted_count }}</td>
+            <td class="text-end">৳ {{ row.spent }}</td>
+            <td>{{ row.last_order|date:"d M Y" }}</td>
+            <td class="text-end">
+              <a href="{% url 'orders:seller_order_list' %}?customer={{ row.customer_id }}" class="btn btn-outline-secondary btn-sm">Orders</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "marketplace/_pagination.html" %}
+{% else %}
+  <div class="alert alert-info">
+    {% if query %}No customers match your search.{% else %}No customer has ordered from your shop yet.{% endif %}
+  </div>
+{% endif %}
+{% endblock %}

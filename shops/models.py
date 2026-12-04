@@ -64,7 +64,10 @@ class Shop(models.Model):
         if method == "nagad":
             return bool(self.nagad_number)
         return False
-
+    @property
+    def low_stock_count(self):
+        return self.products.filter(stock__lte=models.F("low_stock_threshold")).count()
+    
     @property
     def pending_order_count(self):
         return self.orders.filter(status="pending").count()

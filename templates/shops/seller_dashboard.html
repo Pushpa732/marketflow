@@ -6,11 +6,17 @@
 <h2>Seller Dashboard</h2>
 
 {% if shop %}
-  {% with pending=shop.pending_order_count %}
+  {% with pending=shop.pending_order_count low=shop.low_stock_count %}
     {% if pending %}
       <div class="alert alert-warning mt-3">
         You have <strong>{{ pending }}</strong> new order{{ pending|pluralize }} waiting for your attention.
         <a href="{% url 'orders:seller_order_list' %}?status=pending" class="alert-link">View pending orders</a>
+      </div>
+    {% endif %}
+    {% if low %}
+      <div class="alert alert-danger mt-3">
+        <strong>{{ low }}</strong> product{{ low|pluralize }} {{ low|pluralize:"is,are" }} low on stock.
+        <a href="{% url 'reports:products_report' %}" class="alert-link">See the low-stock list</a>
       </div>
     {% endif %}
 
@@ -36,6 +42,7 @@
           Orders
           {% if pending %}<span class="badge bg-warning text-dark">{{ pending }}</span>{% endif %}
         </a>
+        <a href="{% url 'reports:sales_report' %}" class="btn btn-primary btn-sm">Reports</a>
         <form method="post" action="{% url 'shops:toggle_publish' %}">
           {% csrf_token %}
           {% if shop.is_published %}

@@ -1,7 +1,6 @@
 # ER Diagram: MarketFlow
 
-This diagram shows the database tables that exist in the current version of the system.
-
+This diagram shows all the database tables of the system.
 ```mermaid
 erDiagram
     USER ||--o| SHOP : owns
@@ -16,6 +15,9 @@ erDiagram
     ORDER ||--|{ ORDER_ITEM : contains
     ORDER ||--o| PAYMENT : has
     ORDER ||--o| DELIVERY : has
+        ORDER_ITEM ||--o| REVIEW : "reviewed in"
+    USER ||--o{ REVIEW : writes
+    SHOP ||--o{ REVIEW : receives
 
     USER {
         int id PK
@@ -124,28 +126,21 @@ erDiagram
         datetime created_at
         datetime updated_at
     }
-```
-
-## Planned Tables
-
-This table belongs to a later phase and does not exist yet.
-
-```mermaid
-erDiagram
-    ORDER_ITEM ||--o| REVIEW : "reviewed in"
-    USER ||--o{ REVIEW : writes
-    SHOP ||--o{ REVIEW : receives
-
-    REVIEW {
+        REVIEW {
         int id PK
         int order_item_id FK
         int customer_id FK
         int shop_id FK
+        int product_id FK
         int rating
         text comment
+        boolean is_visible
         datetime created_at
+        datetime updated_at
     }
 ```
+
+
 
 ## Design Notes
 

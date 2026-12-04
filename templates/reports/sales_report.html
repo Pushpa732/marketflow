@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Sales Report | MarketFlow{% endblock %}
+
+{% block content %}
+<h2 class="mb-3">Reports</h2>
+{% include "reports/_nav.html" with tab="sales" %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <ul class="nav nav-pills">
+    <li class="nav-item">
+      <a class="nav-link {% if view == 'daily' %}active{% endif %}" href="{% url 'reports:sales_report' %}">Daily</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {% if view == 'monthly' %}active{% endif %}" href="{% url 'reports:sales_report' %}?view=monthly">Last 12 months</a>
+    </li>
+  </ul>
+  <a href="{{ export_url }}" class="btn btn-outline-primary btn-sm">Download CSV</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card"><div class="card-body">
+      <div class="text-muted small">Today</div>
+      <div class="fs-4">৳ {{ today_totals.sales }}</div>
+      <div class="small text-muted">{{ today_totals.accepted }} accepted order{{ today_totals.accepted|pluralize }}</div>
+    </div></div>
+  </div>
+  <div class="col-md-4">
+    <div class="card"><div class="card-body">
+      <div class="text-muted small">This month</div>
+      <div class="fs-4">৳ {{ month_totals.sales }}</div>
+      <div class="small text-muted">{{ month_totals.accepted }} accepted order{{ month_totals.accepted|pluralize }}</div>
+    </div></div>
+  </div>
+  <div class="col-md-4">
+    <div class="card"><div class="card-body">
+      <div class="text-muted small">Selected period ({{ report.start|date:"d M Y" }} to {{ report.end|date:"d M Y" }})</div>
+      <div class="fs-4">৳ {{ report.totals.sales }}</div>
+      <div class="small text-muted">
+        {{ report.totals.accepted }} accepted, average ৳ {{ report.totals.average }} per order
+      </div>
+    </div></div>
+  </div>
+</div>
+
+{% if form %}
+  <form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-md-3">
+      <label class="form-label small mb-1" for="{{ form.start.id_for_label }}">From</label>
+      {{ form.start }}
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small mb-1" for="{{ form.end.id_for_label }}">To</label>
+      {{ form.end }}
+    </div>
+    <div class="col-auto">
+      <button type="submit" class="btn btn-primary">Show</button>
+      <a href="{% url 'reports:sales_report' %}" class="btn btn-outline-secondary">Last 30 days</a>
+    </div>
+  </form>
+  {% for error in form.non_field_errors %}
+    <div class="alert alert-danger">{{ error }}</div>
+  {% endfor %}
+  {% for field in form %}
+    {% for error in field.errors %}
+      <div class="alert alert-danger">{{ field.label }}: {{ error }}</div>
+    {% endfor %}
+  {% endfor %}
+{% endif %}
+
+<div class="table-responsive">
+  <table class="table table-striped align-middle">
+    <thead>
+      <tr>
+        <th>{% if view == "monthly" %}Month{% else %}Date{% endif %}</th>
+        <th class="text-end">Placed</th>
+        <th class="text-end">Accepted</th>
+        <th class="text-end">Completed</th>
+        <th class="text-end">Rejected or cancelled</th>
+        <th class="text-end">Units</th>
+        <th style="min-width:160px;">Sales</th>
+        <th class="text-end">Paid</th>
+        <th class="text-end">Not yet paid</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in report.rows %}
+        <tr>
+          <td>{% if view == "monthly" %}{{ row.period|date:"F Y" }}{% else %}{{ row.period|date:"d M Y" }}{% endif %}</td>
+          <td class="text-end">{{ row.placed }}</td>
+          <td class="text-end">{{ row.accepted }}</td>
+          <td class="text-end">{{ row.completed }}</td>
+          <td class="text-end">{{ row.lost }}</td>
+          <td class="text-end">{{ row.units }}</td>
+          <td>
+            ৳ {{ row.sales }}
+            <div class="progress mt-1" style="height:5px;"><div class="progress-bar" style="width: {{ row.bar }}%"></div></div>
+          </td>
+          <td class="text-end">৳ {{ row.paid }}</td>
+          <td class="text-end">৳ {{ row.unpaid }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr class="fw-bold">
+        <td>Total</td>
+        <td class="text-end">{{ report.totals.placed }}</td>
+        <td class="text-end">{{ report.totals.accepted }}</td>
+        <td class="text-end">{{ report.totals.completed }}</td>
+        <td class="text-end">{{ report.totals.lost }}</td>
+        <td class="text-end">{{ report.totals.units }}</td>
+        <td>৳ {{ report.totals.sales }}</td>
+        <td class="text-end">৳ {{ report.totals.paid }}</td>
+        <td class="text-end">৳ {{ report.totals.unpaid }}</td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+
+<div class="card mt-4">
+  <div class="card-body small text-muted">
+    <strong>How sales are counted.</strong>
+    An order is a sale after you accept it (Confirmed, Processing, Shipped, or Completed).
+    Pending, rejected, and cancelled orders are not sales. Sales include the delivery charge.
+    <em>Paid</em> is the part of the sales whose payment you marked as paid.
+    <em>Not yet paid</em> is the rest. Dates use Bangladesh time.
+  </div>
+</div>
+{% endblock %}

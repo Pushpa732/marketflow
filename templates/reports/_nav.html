@@ -1,0 +1,11 @@
+<ul class="nav nav-tabs mb-4">
+  <li class="nav-item">
+    <a class="nav-link {% if tab == 'sales' %}active{% endif %}" href="{% url 'reports:sales_report' %}">Sales</a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link {% if tab == 'products' %}active{% endif %}" href="{% url 'reports:products_report' %}">Products</a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link {% if tab == 'customers' %}active{% endif %}" href="{% url 'reports:customers_report' %}">Customers</a>
+  </li>
+</ul>
