@@ -15,6 +15,8 @@ def register(request):
             user = form.save()
             login(request, user)
             messages.success(request, "Welcome to MarketFlow! Your account has been created.")
+            if user.is_seller:
+                return redirect("shops:seller_dashboard")
             return redirect("marketplace:home")
     else:
         form = RegisterForm()

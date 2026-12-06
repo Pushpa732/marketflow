@@ -320,3 +320,15 @@
 | TC-219 | Full journey with AI working | FR-52, FR-53 | Draft, edit, and save a description; customer finds the product with AI words | Draft is saved only when the seller saves; AI words labelled | As expected | Pass |
 | TC-220 | Key never leaks | NFR-05 | Force a network failure with a key set | The key appears in no page or message | As expected | Pass |
 | TC-221 | AI cannot change data | NFR-04 | Return a manipulating AI answer | Prices, stock, and unpublished products unchanged | As expected | Pass |
+
+## Enhancement Phase 1: Seller Dashboard
+
+| ID | Scenario | Related Req. | Steps | Expected Result | Actual Result | Status |
+|---|---|---|---|---|---|---|
+| TC-222 | Seller login redirect | FR-58 | Log in as a seller | Seller Dashboard opens | As expected | Pass |
+| TC-223 | Customer login unchanged | FR-58 | Log in as a customer | Homepage opens | As expected | Pass |
+| TC-224 | Safe return address | NFR-03 | Log in with ?next=/checkout/ and with an external address | Own address followed, external address ignored | As expected | Pass |
+| TC-225 | Dashboard numbers | FR-49 | Open the dashboard with orders of several statuses | Revenue counts accepted orders only; counts and lists are correct | As expected | Pass |
+| TC-226 | Dashboard isolation | NFR-06 | Open the dashboard of seller 1 while seller 2 has orders | Only seller 1's data appears | As expected | Pass |
+| TC-227 | Separate layouts | FR-58 | Open seller pages and customer pages | Sellers see the sidebar layout, customers the normal layout | As expected | Pass |
+| TC-228 | Account settings | FR-59 | Change name, email, phone, and password | Saved; username and role cannot be changed | As expected | Pass |

@@ -58,6 +58,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                                                "cart.context_processors.cart_summary",
                 "ai_assistant.context_processors.ai_status",
+                                "shops.context_processors.seller_nav",
             ],
         },
     },
