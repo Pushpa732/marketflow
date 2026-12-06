@@ -296,3 +296,27 @@
 | TC-201 | Customer search and filter | FR-39 | Search by name or phone, use the Orders button | Matching customers; order list filtered | As expected | Pass |
 | TC-202 | Report access | NFR-02 | Open report pages as a visitor and as a customer | Login page, then Access Denied | As expected | Pass |
 | TC-203 | Phase 7 journey | FR-39, FR-46, FR-47, FR-49 to FR-51 | Complete orders, cancel one, write reviews, hide one | Reports, ratings, and customers all match the real data | As expected | Pass |
+
+## Phase 8: AI Features
+
+| ID | Scenario | Related Req. | Steps | Expected Result | Actual Result | Status |
+|---|---|---|---|---|---|---|
+| TC-204 | AI switched off | FR-54 | Run the site with AI_PROVIDER=none | No AI box on the product form; Discover works with keywords; nothing breaks | As expected | Pass |
+| TC-205 | AI service fails | FR-54, NFR-09 | Stop the AI service or use a wrong key | Friendly message; seller can write the description; customer still gets keyword results | As expected | Pass |
+| TC-206 | Every failure type | FR-54 | Simulate no network, timeout, 429, 403, 404, 500, empty and unreadable answers | Each becomes a safe message that never shows the key | As expected | Pass |
+| TC-207 | Daily limits | NFR-09 | Use AI more than the limit per user, and more than the site limit | Refused with a clear message; yesterday's use does not count | As expected | Pass |
+| TC-208 | Usage log | NFR-05 | Use the AI and open the admin site | One line per request; the text is not stored | As expected | Pass |
+| TC-209 | Draft a description | FR-52 | Seller enters a name and facts, clicks the AI button | Draft appears in the description box; seller edits and saves | As expected | Pass |
+| TC-210 | Draft safety | NFR-04 | AI answer containing HTML and markdown | Tags and marks removed, length limited | As expected | Pass |
+| TC-211 | No personal data sent | NFR-06 | Draft a description and inspect the prompt | Only the product name, category, and notes are in the prompt | As expected | Pass |
+| TC-212 | AI endpoint access | NFR-02 | Call the draft address as a customer, visitor, or with GET | Access Denied, login page, or 405 | As expected | Pass |
+| TC-213 | Discover without AI | FR-53 | Type a need in Discover with AI off | Products matched by keywords, from several shops, with matched words shown | As expected | Pass |
+| TC-214 | Discover with AI | FR-53 | Logged-in customer uses Discover with AI on | AI words found and labelled; more products found | As expected | Pass |
+| TC-215 | Discover safety | NFR-04 | Manipulating AI answer, script in the request, very long request | Only plain words accepted, drafts never shown, text escaped and shortened | As expected | Pass |
+| TC-216 | Visitors and Discover | FR-53 | Use Discover logged out with AI on | Keyword matches only; AI not called | As expected | Pass |
+
+| TC-217 | Full journey with AI off | FR-54 | Add a product by hand, find it in Discover, open its page | Everything works; no AI text appears | As expected | Pass |
+| TC-218 | Full journey with AI failing | FR-54 | Break the AI, then draft a description and use Discover | Friendly messages; keyword results; forms still save | As expected | Pass |
+| TC-219 | Full journey with AI working | FR-52, FR-53 | Draft, edit, and save a description; customer finds the product with AI words | Draft is saved only when the seller saves; AI words labelled | As expected | Pass |
+| TC-220 | Key never leaks | NFR-05 | Force a network failure with a key set | The key appears in no page or message | As expected | Pass |
+| TC-221 | AI cannot change data | NFR-04 | Return a manipulating AI answer | Prices, stock, and unpublished products unchanged | As expected | Pass |

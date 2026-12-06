@@ -30,6 +30,7 @@ INSTALLED_APPS = [
      "delivery",
      "reviews",
      "reports",
+     "ai_assistant"
 ]
 AUTH_USER_MODEL = "accounts.User"
 
@@ -55,12 +56,20 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
-                                "cart.context_processors.cart_summary",
+                                               "cart.context_processors.cart_summary",
+                "ai_assistant.context_processors.ai_status",
             ],
         },
     },
 ]
-
+# AI assistant (optional). Everything is read from the .env file.
+AI_PROVIDER = os.environ.get("AI_PROVIDER", "none").strip().lower()  # none, ollama, or gemini
+AI_MODEL = os.environ.get("AI_MODEL", "").strip()
+AI_API_KEY = os.environ.get("AI_API_KEY", "").strip()
+AI_BASE_URL = os.environ.get("AI_BASE_URL", "").strip()
+AI_TIMEOUT_SECONDS = int(os.environ.get("AI_TIMEOUT_SECONDS", "15"))
+AI_DAILY_LIMIT_PER_USER = int(os.environ.get("AI_DAILY_LIMIT_PER_USER", "20"))
+AI_DAILY_LIMIT_TOTAL = int(os.environ.get("AI_DAILY_LIMIT_TOTAL", "200"))
 WSGI_APPLICATION = 'config.wsgi.application'
 
 

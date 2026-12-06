@@ -31,7 +31,8 @@ def _as_date(value):
 
 
 def _money(value):
-    return value if value is not None else ZERO
+    """A money amount with exactly two decimals (the database may return 510 instead of 510.00)."""
+    return Decimal(value).quantize(Decimal("0.01")) if value is not None else ZERO
 
 
 def _average(total, count):

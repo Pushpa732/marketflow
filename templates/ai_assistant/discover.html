@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Discover | MarketFlow{% endblock %}
+
+{% block content %}
+<h2 class="mb-1">Discover products</h2>
+<p class="text-muted">Tell us what you need, in your own words. For example: <em>a gift for my father who likes cooking</em>.</p>
+
+<form method="get" class="mb-3">
+  <div class="input-group">
+    <input type="text" name="q" value="{{ query }}" class="form-control" maxlength="200"
+           placeholder="What are you looking for?" aria-label="What are you looking for?">
+    <button class="btn btn-primary" type="submit">Find products</button>
+  </div>
+</form>
+
+{% if ai_enabled %}
+  <p class="small text-muted">
+    AI help is on. If you are logged in, your request text is sent to the AI service to find related words.
+    Please do not type personal information.
+  </p>
+{% endif %}
+
+{% if searched %}
+  {% if notice %}
+    <div class="alert alert-info">{{ notice }}</div>
+  {% endif %}
+
+  <p class="mb-2">
+    <strong>How we understood your request:</strong>
+    {% for word in user_words %}<span class="badge bg-primary">{{ word }}</span>{% endfor %}
+    {% for word in ai_words %}<span class="badge bg-info text-dark" title="Suggested by AI">{{ word }}</span>{% endfor %}
+    {% if not user_words and not ai_words %}<span class="text-muted">no usable English words found</span>{% endif %}
+  </p>
+  {% if ai_words %}<p class="small text-muted">Light blue words were suggested by AI.</p>{% endif %}
+
+  {% if products %}
+    <div class="row g-3 mb-4">
+      {% for product in products %}
+        <div class="col-6 col-md-4 col-lg-3">
+          {% include "marketplace/_product_card.html" %}
+          <p class="small text-muted mt-1 mb-0">Matches: {{ product.matched|join:", " }}</p>
+        </div>
+      {% endfor %}
+    </div>
+
+    {% if shops|length > 1 %}
+      <h5>Shops that match</h5>
+      <div class="row g-3">
+        {% for shop in shops %}
+          <div class="col-sm-6 col-lg-4">{% include "marketplace/_shop_card.html" %}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% else %}
+    <div class="alert alert-warning">
+      We found no products for that request. Try simpler English words, such as the kind of product you want,
+      or <a href="{% url 'marketplace:product_list' %}" class="alert-link">browse all products</a>.
+    </div>
+  {% endif %}
+{% endif %}
+{% endblock %}

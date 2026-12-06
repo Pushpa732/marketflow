@@ -138,6 +138,15 @@ erDiagram
         datetime created_at
         datetime updated_at
     }
+
+        USER ||--o{ AI_USAGE : makes
+    AI_USAGE {
+        int id
+        int user_id
+        string feature
+        boolean succeeded
+        datetime created_at
+    }
 ```
 
 

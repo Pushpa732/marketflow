@@ -7,6 +7,22 @@
   <div class="col-md-8 col-lg-6">
     <h2 class="mb-4">{% if product %}Edit product{% else %}Add product{% endif %}</h2>
 
+    {% if ai_enabled %}
+      <div class="card mb-4 border-info">
+        <div class="card-body">
+          <h6 class="card-title">AI writing help (optional)</h6>
+          <p class="small text-muted">
+            Enter the product name below, add a few facts here, and the AI will write a draft description.
+            The AI can make mistakes, so check every sentence before you save. Do not type personal information.
+          </p>
+          <input type="text" id="ai-notes" class="form-control mb-2" maxlength="300"
+                 placeholder="Key facts, for example: cotton, sizes M to XXL, machine washable">
+          <button type="button" id="ai-draft" class="btn btn-outline-info btn-sm">Draft description with AI</button>
+          <span id="ai-status" class="small ms-2" role="status"></span>
+        </div>
+      </div>
+    {% endif %}
+
     <form method="post" novalidate>
       {% csrf_token %}
 
@@ -29,4 +45,58 @@
     </form>
   </div>
 </div>
+
+{% if ai_enabled %}
+<script>
+(function () {
+  var button = document.getElementById("ai-draft");
+  if (!button) { return; }
+  var status = document.getElementById("ai-status");
+
+  button.addEventListener("click", function () {
+    var name = document.getElementById("id_name").value.trim();
+    var categoryField = document.getElementById("id_category");
+    var category = categoryField && categoryField.value
+      ? categoryField.options[categoryField.selectedIndex].text : "";
+    var description = document.getElementById("id_description");
+
+    if (!name) { status.textContent = "Enter the product name first."; return; }
+    if (description.value.trim() && !confirm("Replace the current description with an AI draft?")) { return; }
+
+    button.disabled = true;
+    status.textContent = "Writing a draft...";
+
+    var body = new URLSearchParams({
+      name: name,
+      category: category,
+      notes: document.getElementById("ai-notes").value
+    });
+
+    fetch("{% url 'ai_assistant:draft_description' %}", {
+      method: "POST",
+      headers: {
+        "X-CSRFToken": "{{ csrf_token }}",
+        "Content-Type": "application/x-www-form-urlencoded"
+      },
+      body: body
+    })
+      .then(function (response) {
+        return response.json().then(function (data) { return { ok: response.ok, data: data }; });
+      })
+      .then(function (result) {
+        if (result.ok) {
+          description.value = result.data.description;
+          status.textContent = "Draft ready. Please check it and edit it before saving.";
+        } else {
+          status.textContent = result.data.error || "AI help is not available right now.";
+        }
+      })
+      .catch(function () {
+        status.textContent = "AI help is not available right now. You can write the description yourself.";
+      })
+      .finally(function () { button.disabled = false; });
+  });
+})();
+</script>
+{% endif %}
 {% endblock %}
