@@ -3,42 +3,94 @@
 {% block title %}Home | MarketFlow{% endblock %}
 
 {% block content %}
-<div class="text-center py-4">
-  <h1 class="display-5">Welcome to MarketFlow</h1>
-  <p class="lead">Discover products from many local shops in one place.</p>
-</div>
+<section class="mf-hero mb-4">
+  <div class="row align-items-center">
+    <div class="col-lg-7">
+      <span class="badge rounded-pill text-bg-light mb-3"><i class="bi bi-stars me-1"></i> Many local shops, one cart</span>
+      <h1 class="display-5 mb-3">Welcome to MarketFlow</h1>
+      <p class="lead mb-4">Discover products from many local shops in one place.</p>
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h3 class="mb-0">Latest products</h3>
-  <a href="{% url 'marketplace:product_list' %}">View all products</a>
-</div>
+      <form class="mf-hero-search" method="get" action="{% url 'marketplace:search' %}" role="search">
+        <input type="search" name="q" class="form-control" placeholder="What are you looking for?" aria-label="Search products and shops" maxlength="100">
+        <button type="submit" class="btn btn-warning fw-semibold">Search</button>
+      </form>
 
-{% if latest_products %}
-  <div class="row g-3 mb-5">
-    {% for product in latest_products %}
-      <div class="col-6 col-md-4 col-lg-3">
-        {% include "marketplace/_product_card.html" %}
+      <div class="mt-3 d-flex flex-wrap gap-2">
+        <a class="btn btn-light btn-sm" href="{% url 'marketplace:product_list' %}">Browse products</a>
+        <a class="btn btn-outline-light btn-sm" href="{% url 'ai_assistant:discover' %}">Find by interest</a>
       </div>
-    {% endfor %}
+    </div>
+    <div class="col-lg-5 d-none d-lg-block text-center">
+      <i class="bi bi-bag-heart mf-hero-art" aria-hidden="true"></i>
+    </div>
   </div>
-{% else %}
-  <p class="text-muted mb-5">No products have been published yet.</p>
-{% endif %}
+</section>
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h3 class="mb-0">Shops</h3>
-  <a href="{% url 'marketplace:shop_list' %}">View all shops</a>
-</div>
-
-{% if shops %}
-  <div class="row g-3">
-    {% for shop in shops %}
-      <div class="col-sm-6 col-lg-4">
-        {% include "marketplace/_shop_card.html" %}
+<section class="row g-3 mb-5 mf-reveal">
+  <div class="col-md-4">
+    <div class="mf-feature">
+      <i class="bi bi-shop" aria-hidden="true"></i>
+      <div>
+        <h6>Many shops, one cart</h6>
+        <p>Add products from different shops and check out once. Each shop gets its own order.</p>
       </div>
-    {% endfor %}
+    </div>
   </div>
-{% else %}
-  <p class="text-muted">No shops have been published yet.</p>
-{% endif %}
+  <div class="col-md-4">
+    <div class="mf-feature">
+      <i class="bi bi-cash-coin" aria-hidden="true"></i>
+      <div>
+        <h6>Pay your way</h6>
+        <p>Cash on delivery, bKash, or Nagad, depending on what the shop accepts.</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="mf-feature">
+      <i class="bi bi-truck" aria-hidden="true"></i>
+      <div>
+        <h6>Follow your order</h6>
+        <p>See the status and the delivery details of every order you place.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="mf-reveal">
+  <div class="mf-section-title">
+    <h3 class="mb-0">Latest products</h3>
+    <a href="{% url 'marketplace:product_list' %}">View all products</a>
+  </div>
+
+  {% if latest_products %}
+    <div class="row g-3 mb-5">
+      {% for product in latest_products %}
+        <div class="col-6 col-md-4 col-lg-3">
+          {% include "marketplace/_product_card.html" %}
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-muted mb-5">No products have been published yet.</p>
+  {% endif %}
+</section>
+
+<section class="mf-reveal">
+  <div class="mf-section-title">
+    <h3 class="mb-0">Shops</h3>
+    <a href="{% url 'marketplace:shop_list' %}">View all shops</a>
+  </div>
+
+  {% if shops %}
+    <div class="row g-3">
+      {% for shop in shops %}
+        <div class="col-sm-6 col-lg-4">
+          {% include "marketplace/_shop_card.html" %}
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-muted">No shops have been published yet.</p>
+  {% endif %}
+</section>
 {% endblock %}

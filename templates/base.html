@@ -1,70 +1,130 @@
-<!DOCTYPE html>
+{% load static %}<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}MarketFlow{% endblock %}</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{% static 'css/marketflow.css' %}" rel="stylesheet">
+  <link href="{% static 'css/shop.css' %}" rel="stylesheet">
+  <noscript><style>.mf-skeleton::after { display: none; }</style></noscript>
+  {% block extra_head %}{% endblock %}
 </head>
-<body>
-  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-    <div class="container">
-      <a class="navbar-brand" href="{% url 'marketplace:home' %}">MarketFlow</a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-      </button>
+<body class="mf-shop">
+  <div id="mf-progress" aria-hidden="true"></div>
+  <a class="visually-hidden-focusable position-absolute p-2 bg-white" href="#main">Skip to content</a>
 
-      <div class="collapse navbar-collapse" id="mainNav">
-        <div class="navbar-nav me-auto">
-          <a class="nav-link" href="{% url 'marketplace:product_list' %}">Products</a>
-          <a class="nav-link" href="{% url 'marketplace:shop_list' %}">Shops</a>
-          <a class="nav-link" href="{% url 'ai_assistant:discover' %}">Discover</a>
-        </div>
+  <header class="mf-header sticky-top">
+    <nav class="navbar navbar-expand-lg">
+      <div class="container">
+        <a class="mf-brand" href="{% url 'marketplace:home' %}"><i class="bi bi-bag-heart-fill me-2"></i>MarketFlow</a>
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
 
-        <form class="d-flex my-2 my-lg-0 me-lg-3" role="search" method="get" action="{% url 'marketplace:search' %}">
-          <input class="form-control form-control-sm me-2" type="search" name="q" placeholder="Search" aria-label="Search" maxlength="100" value="{{ request.GET.q }}">
-          <button class="btn btn-outline-light btn-sm" type="submit">Search</button>
-        </form>
+        <div class="collapse navbar-collapse" id="mainNav">
+          {% with view=request.resolver_match.view_name %}
+          <div class="navbar-nav me-lg-3">
+            <a class="nav-link {% if view == 'marketplace:product_list' %}active{% endif %}" href="{% url 'marketplace:product_list' %}">Products</a>
+            <a class="nav-link {% if view == 'marketplace:shop_list' %}active{% endif %}" href="{% url 'marketplace:shop_list' %}">Shops</a>
+            <a class="nav-link {% if view == 'ai_assistant:discover' %}active{% endif %}" href="{% url 'ai_assistant:discover' %}">Discover</a>
+          </div>
+          {% endwith %}
 
-        <div class="navbar-nav align-items-lg-center">
-                    <a class="nav-link" href="{% url 'cart:detail' %}">
-            Cart <span class="badge bg-warning text-dark">{{ cart_count }}</span>
-          </a>
-          {% if user.is_authenticated %}
-            {% if user.is_seller %}
-              <a class="nav-link" href="{% url 'shops:seller_dashboard' %}">Dashboard</a>
-                            <a class="nav-link" href="{% url 'orders:seller_order_list' %}">Orders</a>
-                                <a class="nav-link" href="{% url 'reports:sales_report' %}">Reports</a>
+          <form class="mf-search d-flex align-items-center gap-2 my-2 my-lg-0 mx-lg-auto" role="search" method="get" action="{% url 'marketplace:search' %}">
+            <div class="position-relative flex-grow-1">
+              <i class="bi bi-search"></i>
+              <input class="form-control" type="search" name="q" placeholder="Search" aria-label="Search" maxlength="100" value="{{ request.GET.q }}">
+            </div>
+            <button class="btn btn-primary btn-sm rounded-pill px-3" type="submit">Search</button>
+          </form>
+
+          <div class="navbar-nav align-items-lg-center gap-lg-1 ms-lg-3">
+            <a class="nav-link" href="{% url 'cart:detail' %}">
+              <i class="bi bi-bag"></i> Cart <span class="badge rounded-pill mf-cart-badge">{{ cart_count }}</span>
+            </a>
+            {% if user.is_authenticated %}
+              <div class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" id="userMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                  <i class="bi bi-person-circle"></i> Hello, {{ user.username }}
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userMenu">
+                  {% if user.is_seller %}
+                    <li><a class="dropdown-item" href="{% url 'shops:seller_dashboard' %}">Dashboard</a></li>
+                    <li><a class="dropdown-item" href="{% url 'orders:seller_order_list' %}">Orders</a></li>
+                    <li><a class="dropdown-item" href="{% url 'reports:sales_report' %}">Reports</a></li>
+                  {% endif %}
+                  {% if user.is_customer %}
+                    <li><a class="dropdown-item" href="{% url 'orders:order_list' %}">My orders</a></li>
+                    <li><a class="dropdown-item" href="{% url 'reviews:my_reviews' %}">My reviews</a></li>
+                    <li><a class="dropdown-item" href="{% url 'customers:address_list' %}">My addresses</a></li>
+                  {% endif %}
+                  <li><hr class="dropdown-divider"></li>
+                  <li>
+                    <form method="post" action="{% url 'accounts:logout' %}">
+                      {% csrf_token %}
+                      <button type="submit" class="dropdown-item">Log out</button>
+                    </form>
+                  </li>
+                </ul>
+              </div>
+            {% else %}
+              <a class="nav-link" href="{% url 'accounts:login' %}">Log in</a>
+              <a class="btn btn-primary btn-sm rounded-pill px-3 ms-lg-1" href="{% url 'accounts:register' %}">Register</a>
             {% endif %}
-                       {% if user.is_customer %}
-              <a class="nav-link" href="{% url 'orders:order_list' %}">My orders</a>
-                            <a class="nav-link" href="{% url 'reviews:my_reviews' %}">My reviews</a>
-              <a class="nav-link" href="{% url 'customers:address_list' %}">My addresses</a>
-            {% endif %}
-            <span class="navbar-text me-3">Hello, {{ user.username }}</span>
-            <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">
-              {% csrf_token %}
-              <button type="submit" class="btn btn-outline-light btn-sm">Log out</button>
-            </form>
-          {% else %}
-            <a class="nav-link" href="{% url 'accounts:login' %}">Log in</a>
-            <a class="nav-link" href="{% url 'accounts:register' %}">Register</a>
-          {% endif %}
+          </div>
         </div>
       </div>
-    </div>
-  </nav>
+    </nav>
+  </header>
 
-  <main class="container py-4">
+  <main id="main" class="container py-4 mf-enter">
     {% if messages %}
       {% for message in messages %}
-        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
       {% endfor %}
     {% endif %}
 
     {% block content %}{% endblock %}
   </main>
 
+  <footer class="mf-footer">
+    <div class="container py-5">
+      <div class="row g-4">
+        <div class="col-md-5">
+          <div class="mf-brand text-white mb-2"><i class="bi bi-bag-heart-fill me-2"></i>MarketFlow</div>
+          <p class="small mb-0">Many local shops, one marketplace. Fill one cart, check out once, and each shop prepares its own order.</p>
+        </div>
+        <div class="col-6 col-md-3">
+          <h6>Explore</h6>
+          <ul class="list-unstyled small mb-0">
+            <li><a href="{% url 'marketplace:product_list' %}">Products</a></li>
+            <li><a href="{% url 'marketplace:shop_list' %}">Shops</a></li>
+            <li><a href="{% url 'ai_assistant:discover' %}">Discover by interest</a></li>
+            <li><a href="{% url 'cart:detail' %}">Your cart</a></li>
+          </ul>
+        </div>
+        <div class="col-6 col-md-4">
+          <h6>Pay and receive</h6>
+          <ul class="list-unstyled small mb-0">
+            <li>Cash on delivery</li>
+            <li>bKash and Nagad, where the shop accepts them</li>
+            <li>Delivery tracking for every order</li>
+          </ul>
+        </div>
+      </div>
+      <hr class="my-4">
+      <div class="small">&copy; {% now "Y" %} MarketFlow</div>
+    </div>
+  </footer>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{% static 'js/marketflow.js' %}"></script>
+  <script src="{% static 'js/shop.js' %}"></script>
+  {% block scripts %}{% endblock %}
 </body>
 </html>

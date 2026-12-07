@@ -359,3 +359,16 @@
 | TC-251 | Reduced motion | NFR-14 | Enable reduced motion and reload | No animations; counters show final numbers | As expected | Pass |
 | TC-252 | Responsive seller layout | NFR-14 | Open seller pages on a phone-sized window | One column; sidebar opens from the menu button | As expected | Pass |
 | TC-253 | Customer pages unchanged | NFR-15 | Open customer pages | No seller styles applied | As expected | Pass |
+
+## Enhancement Phase 4B: Modern Customer Interface
+
+| ID | Scenario | Related Req. | Steps | Expected Result | Actual Result | Status |
+|---|---|---|---|---|---|---|
+| TC-254 | Customer layout assets | FR-66 | Open the home page | Customer stylesheet and scripts load; seller assets do not | As expected | Pass |
+| TC-255 | Navigation by role | FR-66 | Open the home page as visitor, customer, and seller | Each sees only the links that belong to the role | As expected | Pass |
+| TC-256 | Home page content | FR-66 | Open the home page | Hero search, latest products, shops, and friendly empty messages | As expected | Pass |
+| TC-257 | Product card states | FR-66 | Open a product with no stock and no picture | Out of stock badge and a No image placeholder | As expected | Pass |
+| TC-258 | Page text is escaped | NFR-04 | Name a shop with script text | Shown as text; nothing runs | As expected | Pass |
+| TC-259 | Existing customer flow | FR-66 | Browse, search, add to cart, check out | All earlier features work as before | As expected | Pass |
+| TC-260 | Responsive customer layout | NFR-14 | Open pages on a phone-sized window | Collapsing menu, full-width search, two cards per row | As expected | Pass |
+| TC-261 | Reduced motion and no scripts | NFR-14 | Enable reduced motion or block scripts | No animation; no content hidden | As expected | Pass |
