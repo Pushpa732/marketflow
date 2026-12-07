@@ -76,3 +76,11 @@ flowchart TB
 - **Server-side security:** permissions and calculations are done on the server, never trusted from the browser.
 - **Graceful degradation:** if the AI service fails, the rest of the system keeps working.
 - **Transactions:** order creation and stock changes either fully succeed or are fully undone.
+
+## Seller layer (upgrade)
+
+- The seller area has its own layout (`seller/base_seller.html`) with a sidebar, separate from the customer layout (`base.html`).
+- `shops/helpers.py` holds one function, `current_shop(request)`, that returns the business the seller is working on. It checks the owner on every request. Every seller page uses it, so one rule protects all data.
+- A seller can own many businesses (one-to-many). Products, orders, payments, delivery, reviews, and reports are linked to one business.
+- The "All businesses" overview is read-only. Every action works on one business.
+- Static files (`static/css`, `static/js`) hold the shared design. Chart.js is loaded only on the pages that show charts, with an integrity hash.

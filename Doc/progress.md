@@ -15,3 +15,17 @@
 
 Requirements: 57 of 57 functional requirements implemented.
 Automated tests: write the number from your last full run here, and "all passing".
+
+## Upgrade: Seller Dashboard and Multiple Businesses
+
+| Phase | What | Status |
+|---|---|---|
+| U1 | Seller dashboard, role-based login redirect, account settings | Complete |
+| U2 | Multiple businesses per seller, deactivate and delete rules | Complete |
+| U3 | Business switcher and all-businesses overview | Complete |
+| U4A | Modern seller interface, animated counters, interactive charts | Complete |
+| U4B | Modern customer interface | Complete |
+| U5 | Access matrix, data-leak, CSRF, query, and journey tests; documents | Complete |
+
+Automated tests: write the number from your last full run here, and "all passing".
+Test coverage: write the TOTAL percentage here.

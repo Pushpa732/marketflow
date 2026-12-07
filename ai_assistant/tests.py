@@ -170,10 +170,10 @@ class RunAiTests(TestCase):
 
     def test_an_unexpected_error_never_escapes(self):
         with patch.object(FakeProvider, "generate", side_effect=RuntimeError("boom")):
-            with self.assertRaises(AIUnavailable) as caught:
-                run_ai(self.user, FEATURE, "prompt")
+            with self.assertLogs("ai_assistant.service", level="ERROR"):
+                with self.assertRaises(AIUnavailable) as caught:
+                    run_ai(self.user, FEATURE, "prompt")
         self.assertNotIn("boom", str(caught.exception))
-
     def test_when_the_ai_is_off_nothing_is_called_or_logged(self):
         with override_settings(AI_PROVIDER="none"):
             with self.assertRaises(AIUnavailable):

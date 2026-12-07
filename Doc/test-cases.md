@@ -372,3 +372,16 @@
 | TC-259 | Existing customer flow | FR-66 | Browse, search, add to cart, check out | All earlier features work as before | As expected | Pass |
 | TC-260 | Responsive customer layout | NFR-14 | Open pages on a phone-sized window | Collapsing menu, full-width search, two cards per row | As expected | Pass |
 | TC-261 | Reduced motion and no scripts | NFR-14 | Enable reduced motion or block scripts | No animation; no content hidden | As expected | Pass |
+
+## Enhancement Phase 5: Complete Testing
+
+| ID | Scenario | Related Req. | Steps | Expected Result | Actual Result | Status |
+|---|---|---|---|---|---|---|
+| TC-262 | Access matrix, seller area | NFR-02 | Open every seller address as a visitor and as a customer | Visitors go to login; customers get 403 | As expected | Pass |
+| TC-263 | Access matrix, customer area | NFR-02 | Open every customer address as a visitor and as a seller | Visitors go to login; sellers get 403 | As expected | Pass |
+| TC-264 | No data leaks | FR-62 | Two sellers with two businesses each; open every seller page and the CSV | Never any data of the other seller | As expected | Pass |
+| TC-265 | CSRF protection | NFR-04 | Send state-changing seller requests without a token | Refused with 403; data unchanged | As expected | Pass |
+| TC-266 | Page speed does not degrade | NFR-05 | Add 6 businesses with orders; count queries on the dashboard, overview, and list | At most 2 more queries | As expected | Pass |
+| TC-267 | Two businesses, one checkout | FR-60, FR-62 | Customer buys from two businesses of one seller | Two orders; each only in its own business; overview adds both | As expected | Pass |
+| TC-268 | Full regression | All | Run all automated tests | All pass | As expected | Pass |
+| TC-269 | Manual browser checklist | All | Run the 18-step checklist as visitor, customer, seller, and second seller | All steps pass | As expected | Pass |

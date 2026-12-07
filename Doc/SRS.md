@@ -104,3 +104,18 @@ PostgreSQL (production), Git and GitHub.
 | NFR-12 | Maintainability | The source code shall be managed with Git and documented in a README file. |
 | NFR-13 | Testability | Each major function shall have at least one documented test case. |
 | NFR-14 | Portability | The system shall run on Windows and Linux and shall be deployable with PostgreSQL. |
+
+
+## Enhancement Requirements (Seller Dashboard and Multi-Business Upgrade)
+
+| ID | Requirement | Priority | Status |
+|---|---|---|---|
+| FR-58 | After login, a seller is taken to a dedicated seller dashboard. Customers keep the normal homepage. | High | Implemented |
+| FR-59 | A seller can change their name, email, phone, and password in account settings. The username and role cannot be changed. | Medium | Implemented |
+| FR-60 | One seller can create and manage up to 10 businesses. A business name is unique for that seller. | High | Implemented |
+| FR-61 | A seller can deactivate and reactivate a business. A business can be deleted only if it has no orders. | High | Implemented |
+| FR-62 | Products, orders, payments, delivery, and reports always belong to one business. A seller can never see another seller's data. | High | Implemented |
+| FR-63 | A seller can switch between their businesses from any seller page. | High | Implemented |
+| FR-64 | A seller can see an overview that combines all of their businesses. | Medium | Implemented |
+| FR-65 | The dashboard shows interactive sales charts (7, 14, and 30 days), an orders-by-status chart, and a revenue-by-business chart. | Medium | Implemented |
+| FR-66 | The customer and seller interfaces have a modern, responsive design, with separate layouts for each role. | Medium | Implemented |
