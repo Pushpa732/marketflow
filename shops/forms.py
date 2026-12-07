@@ -38,11 +38,20 @@ class ShopForm(forms.ModelForm):
         labels = {"delivery_charge": "Delivery charge per order (৳)"}
         widgets = {"description": forms.Textarea(attrs={"rows": 4})}
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, owner=None, **kwargs):
         super().__init__(*args, **kwargs)
+        self.owner = owner
         for field in self.fields.values():
             field.widget.attrs["class"] = "form-control"
         self.fields["delivery_charge"].required = False
+
+    def clean_name(self):
+        name = self.cleaned_data["name"].strip()
+        if self.owner is not None:
+            same_name = Shop.objects.filter(owner=self.owner, name__iexact=name)
+            if same_name.exclude(pk=self.instance.pk).exists():
+                raise forms.ValidationError("You already have a business with this name.")
+        return name
 
     def clean_delivery_charge(self):
         charge = self.cleaned_data.get("delivery_charge")

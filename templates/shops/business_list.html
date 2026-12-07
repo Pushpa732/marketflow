@@ -1,0 +1,90 @@
+{% extends "seller/base_seller.html" %}
+
+{% block title %}My businesses | MarketFlow{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h2 class="h3 mb-0">My businesses</h2>
+    <p class="text-muted mb-0">{{ rows|length }} of {{ max_shops }} businesses. Press <strong>Manage</strong> to work on one.</p>
+  </div>
+  {% if can_add %}
+    <a href="{% url 'shops:business_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add business</a>
+  {% else %}
+    <button type="button" class="btn btn-primary" disabled>Limit reached</button>
+  {% endif %}
+</div>
+
+{% if rows %}
+  <div class="card seller-card">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr><th>Business</th><th class="text-end">Products</th><th class="text-end">Orders</th><th class="text-end">Revenue</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          {% for shop in rows %}
+            <tr {% if shop.pk == current_id %}class="table-active"{% endif %}>
+              <td>
+                <div class="fw-semibold">{{ shop.name }}</div>
+                <div class="small text-muted">{{ shop.category|default:"No category" }}</div>
+                <div class="mt-1">
+                  {% if shop.pk == current_id %}<span class="badge bg-primary">Working on</span>{% endif %}
+                  {% if not shop.is_active %}
+                    <span class="badge bg-secondary">Inactive</span>
+                  {% elif shop.is_published %}
+                    <span class="badge bg-success">Published</span>
+                  {% else %}
+                    <span class="badge bg-warning text-dark">Draft</span>
+                  {% endif %}
+                </div>
+              </td>
+              <td class="text-end">{{ shop.product_total }}</td>
+              <td class="text-end">
+                {{ shop.order_total }}
+                {% if shop.pending_total %}<span class="badge bg-warning text-dark">{{ shop.pending_total }} pending</span>{% endif %}
+              </td>
+              <td class="text-end">৳ {{ shop.revenue }}</td>
+              <td>
+                <div class="d-flex flex-wrap gap-1">
+                  {% if shop.pk != current_id %}
+                    <form method="post" action="{% url 'shops:business_select' shop.pk %}">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-primary btn-sm">Manage</button>
+                    </form>
+                  {% endif %}
+                  <a href="{% url 'shops:business_edit' shop.pk %}" class="btn btn-outline-secondary btn-sm">Edit</a>
+                  {% if shop.is_active %}
+                    <form method="post" action="{% url 'shops:business_deactivate' shop.pk %}"
+                          onsubmit="return confirm('Deactivate {{ shop.name|escapejs }}? It will be hidden from customers. Orders and data are kept.');">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-outline-warning btn-sm">Deactivate</button>
+                    </form>
+                  {% else %}
+                    <form method="post" action="{% url 'shops:business_activate' shop.pk %}">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-outline-success btn-sm">Reactivate</button>
+                    </form>
+                  {% endif %}
+                  {% if not shop.order_total %}
+                    <a href="{% url 'shops:business_delete' shop.pk %}" class="btn btn-outline-danger btn-sm">Delete</a>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p class="small text-muted mt-3">
+    Revenue counts accepted orders (confirmed, processing, shipped, completed), including delivery charges.
+    A business with orders cannot be deleted. Deactivate it instead.
+  </p>
+{% else %}
+  <div class="alert alert-info">
+    You have no business yet.
+    <a href="{% url 'shops:business_create' %}" class="alert-link">Create your first business</a>
+  </div>
+{% endif %}
+{% endblock %}

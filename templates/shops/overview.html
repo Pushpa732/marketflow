@@ -1,0 +1,219 @@
+{% extends "seller/base_seller.html" %}
+{% load l10n static %}
+
+{% block title %}All businesses | MarketFlow{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h2 class="h3 mb-0">All businesses</h2>
+    <p class="text-muted mb-0">
+      Combined overview of {{ data.business_count }} business{{ data.business_count|pluralize:"es" }}.
+      Choose a business in the top bar to work on it.
+    </p>
+  </div>
+  <a href="{% url 'shops:business_list' %}" class="btn btn-outline-primary btn-sm">Manage businesses</a>
+</div>
+
+{% if data.businesses %}
+  <div class="row g-3 mb-2 mf-stagger">
+    <div class="col-sm-6 col-xl-3">
+      <div class="card stat-card h-100"><div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-cash-stack"></i></div>
+        <div>
+          <div class="text-muted small">Total revenue</div>
+          <div class="fs-4 fw-semibold" data-counter="{{ data.revenue|unlocalize }}" data-decimals="2" data-prefix="৳ ">৳ {{ data.revenue }}</div>
+          <div class="small text-muted">৳ {{ data.month_revenue }} this month</div>
+        </div>
+      </div></div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="card stat-card h-100"><div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-receipt"></i></div>
+        <div>
+          <div class="text-muted small">Total orders</div>
+          <div class="fs-4 fw-semibold" data-counter="{{ data.orders_total }}">{{ data.orders_total }}</div>
+          <div class="small text-muted">{{ data.pending }} pending</div>
+        </div>
+      </div></div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="card stat-card h-100"><div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon bg-warning-subtle text-warning-emphasis"><i class="bi bi-box-seam"></i></div>
+        <div>
+          <div class="text-muted small">Total products</div>
+          <div class="fs-4 fw-semibold" data-counter="{{ data.products_total }}">{{ data.products_total }}</div>
+          <div class="small text-muted">{{ data.products_published }} published, {{ data.low_stock_total }} low on stock</div>
+        </div>
+      </div></div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="card stat-card h-100"><div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon bg-info-subtle text-info-emphasis"><i class="bi bi-people"></i></div>
+        <div>
+          <div class="text-muted small">Total customers</div>
+          <div class="fs-4 fw-semibold" data-counter="{{ data.customers_total }}">{{ data.customers_total }}</div>
+          <div class="small text-muted">across all businesses</div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+  <p class="small text-muted mb-4">
+    Revenue counts accepted orders (confirmed, processing, shipped, completed), including delivery charges.
+    Inactive businesses are included, because their orders still count.
+  </p>
+
+  <div class="row g-3 mb-4">
+    <div class="col-lg-8">
+      <div class="card h-100">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <span>Sales, all businesses <span class="text-muted small fw-normal">(accepted orders)</span></span>
+          <div class="btn-group btn-group-sm" role="group" aria-label="Chart range">
+            <button type="button" class="btn btn-outline-secondary" data-range="7" aria-pressed="false">7 days</button>
+            <button type="button" class="btn btn-outline-secondary active" data-range="14" aria-pressed="true">14 days</button>
+            <button type="button" class="btn btn-outline-secondary" data-range="30" aria-pressed="false">30 days</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="chart-box mf-skeleton" data-chart="sales">
+            <canvas role="img" aria-label="Combined revenue and number of orders for each day"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card h-100">
+        <div class="card-header">Revenue by business</div>
+        <div class="card-body">
+          <div class="chart-box is-small mf-skeleton" data-chart="businesses">
+            <canvas role="img" aria-label="Share of the revenue of each business"></canvas>
+          </div>
+          <p class="text-muted mb-0 d-none" data-empty="businesses">No revenue yet.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-header">Your businesses</div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr><th>Business</th><th class="text-end">Products</th><th class="text-end">Orders</th><th style="min-width: 190px;">Revenue</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for shop in data.businesses %}
+            <tr>
+              <td>
+                <div class="fw-semibold">{{ shop.name }}</div>
+                {% if not shop.is_active %}
+                  <span class="badge bg-secondary">Inactive</span>
+                {% elif shop.is_published %}
+                  <span class="badge bg-success">Published</span>
+                {% else %}
+                  <span class="badge bg-warning text-dark">Draft</span>
+                {% endif %}
+              </td>
+              <td class="text-end">{{ shop.product_total }}</td>
+              <td class="text-end">
+                {{ shop.order_total }}
+                {% if shop.pending_total %}<span class="badge bg-warning text-dark">{{ shop.pending_total }} pending</span>{% endif %}
+              </td>
+              <td>
+                <div class="small">৳ {{ shop.revenue }} <span class="text-muted">({{ shop.share }}%)</span></div>
+                <div class="progress" style="height: 6px;"><div class="progress-bar" style="width: {{ shop.share }}%"></div></div>
+              </td>
+              <td class="text-end">
+                <form method="post" action="{% url 'shops:business_select' shop.pk %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-primary btn-sm">Manage</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-7">
+      <div class="card h-100">
+        <div class="card-header">Recent orders (all businesses)</div>
+        {% if data.recent_orders %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead><tr><th>Order</th><th>Business</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
+              <tbody>
+                {% for order in data.recent_orders %}
+                  <tr>
+                    <td>
+                      <form method="post" action="{% url 'shops:business_select' order.shop_id %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{% url 'orders:seller_order_detail' order.order_number %}">
+                        <button type="submit" class="btn btn-link btn-sm p-0">{{ order.order_number }}</button>
+                      </form>
+                    </td>
+                    <td>{{ order.shop.name }}</td>
+                    <td>৳ {{ order.total }}</td>
+                    <td>{% include "orders/_status_badge.html" %}</td>
+                    <td class="text-muted small">{{ order.created_at|date:"d M Y" }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="card-body text-muted">No orders yet in any business.</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card mb-3">
+        <div class="card-header">Best-selling products <span class="text-muted small fw-normal">(last 30 days)</span></div>
+        <ul class="list-group list-group-flush">
+          {% for row in data.best_sellers %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <span>{{ row.name }} <span class="text-muted small">· {{ row.shop }}</span></span>
+              <span class="badge bg-primary-subtle text-primary-emphasis">{{ row.units }} sold</span>
+            </li>
+          {% empty %}
+            <li class="list-group-item text-muted">No sales in the last 30 days.</li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">Low-stock products</div>
+        <ul class="list-group list-group-flush">
+          {% for product in data.low_stock %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <span>{{ product.name }} <span class="text-muted small">· {{ product.shop.name }}</span></span>
+              <span class="badge {% if product.stock == 0 %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{ product.stock }} left</span>
+            </li>
+          {% empty %}
+            <li class="list-group-item text-muted">All products have enough stock.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  {{ charts|json_script:"chart-data" }}
+{% else %}
+  <div class="alert alert-info">
+    You have no business yet.
+    <a href="{% url 'shops:business_create' %}" class="alert-link">Create your first business</a>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if data.businesses %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js"
+        integrity="sha384-zYPBGXwO4633CABX/5Spf6emCKUJCfoOkhOMYyxMsatqQZPnDblmmOewfjsIVWCM"
+        crossorigin="anonymous"></script>
+<script src="{% static 'js/charts.js' %}"></script>
+{% endif %}
+{% endblock %}

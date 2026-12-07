@@ -1,0 +1,152 @@
+/* MarketFlow seller interface. Everything is scoped to .mf-seller, so customer pages are unaffected. */
+
+.mf-seller {
+  --bs-primary: var(--mf-primary);
+  --bs-primary-rgb: 79, 70, 229;
+  --bs-link-color: var(--mf-primary);
+  --bs-link-color-rgb: 79, 70, 229;
+  --bs-link-hover-color: var(--mf-primary-dark);
+  --bs-link-hover-color-rgb: 67, 56, 202;
+  --bs-body-bg: var(--mf-bg);
+  --bs-body-color: #1e293b;
+  --bs-border-radius: 0.6rem;
+  background: var(--mf-bg);
+}
+.mf-seller h1, .mf-seller h2, .mf-seller h3, .mf-seller .h3 {
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--mf-ink);
+}
+
+/* ---------- Layout ---------- */
+.seller-sidebar {
+  --bs-offcanvas-bg: #0f172a;
+  --bs-offcanvas-color: #cbd5e1;
+  --bs-offcanvas-width: 272px;
+  background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 100%);
+  color: #cbd5e1;
+}
+@media (min-width: 992px) {
+  .seller-sidebar { width: 272px; flex: 0 0 272px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+}
+.seller-brand { color: #fff; font-weight: 700; font-size: 1.25rem; text-decoration: none; letter-spacing: -0.01em; }
+.seller-brand:hover { color: #fff; }
+.seller-section {
+  margin: 1rem 1.5rem 0.25rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+.seller-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.1rem 0.75rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.6rem;
+  color: #cbd5e1;
+  text-decoration: none;
+  transition: background-color 0.15s, color 0.15s, transform 0.15s;
+}
+.seller-link i { font-size: 1.05rem; opacity: 0.9; }
+.seller-link:hover { background: rgba(255, 255, 255, 0.08); color: #fff; transform: translateX(2px); }
+.seller-link.active { background: var(--mf-primary); color: #fff; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35); }
+
+.seller-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--mf-border);
+}
+.seller-main { max-width: 1440px; }
+.switcher-name { max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (min-width: 576px) { .switcher-name { max-width: 260px; } }
+
+/* ---------- Cards, statistics, charts ---------- */
+.mf-seller .card, .seller-card, .stat-card {
+  border: 0;
+  border-radius: var(--mf-radius);
+  box-shadow: var(--mf-shadow);
+}
+.mf-seller .card-header {
+  background: transparent;
+  border-bottom: 1px solid var(--mf-border);
+  font-weight: 600;
+  padding: 0.9rem 1.1rem;
+}
+.stat-card { transition: transform 0.2s var(--mf-ease), box-shadow 0.2s var(--mf-ease); }
+.stat-card:hover { transform: translateY(-3px); box-shadow: var(--mf-shadow-lg); }
+.stat-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  flex: 0 0 46px;
+}
+.chart-box { position: relative; height: 290px; }
+.chart-box.is-small { height: 250px; }
+
+/* ---------- Bootstrap components inside the seller layout ---------- */
+.mf-seller .btn { border-radius: 0.6rem; font-weight: 500; transition: transform 0.12s, box-shadow 0.15s, background-color 0.15s, border-color 0.15s; }
+.mf-seller .btn:active { transform: translateY(1px); }
+.mf-seller .btn-primary {
+  --bs-btn-bg: var(--mf-primary);
+  --bs-btn-border-color: var(--mf-primary);
+  --bs-btn-hover-bg: var(--mf-primary-dark);
+  --bs-btn-hover-border-color: var(--mf-primary-dark);
+  --bs-btn-active-bg: #3730a3;
+  --bs-btn-active-border-color: #3730a3;
+  --bs-btn-disabled-bg: var(--mf-primary);
+  --bs-btn-disabled-border-color: var(--mf-primary);
+}
+.mf-seller .btn-primary:hover { box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3); }
+.mf-seller .btn-outline-primary {
+  --bs-btn-color: var(--mf-primary);
+  --bs-btn-border-color: var(--mf-primary);
+  --bs-btn-hover-bg: var(--mf-primary);
+  --bs-btn-hover-border-color: var(--mf-primary);
+  --bs-btn-active-bg: var(--mf-primary-dark);
+  --bs-btn-active-border-color: var(--mf-primary-dark);
+}
+.mf-seller .form-control, .mf-seller .form-select { border-radius: 0.6rem; border-color: #d8dee9; padding: 0.55rem 0.8rem; }
+.mf-seller .form-control:focus, .mf-seller .form-select:focus {
+  border-color: var(--mf-primary);
+  box-shadow: 0 0 0 0.2rem rgba(var(--mf-primary-rgb), 0.18);
+}
+.mf-seller .form-check-input:checked { background-color: var(--mf-primary); border-color: var(--mf-primary); }
+.mf-seller .table { --bs-table-bg: transparent; }
+.mf-seller .table thead th {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--mf-muted);
+  background: #f8fafc;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--mf-border);
+}
+.mf-seller .table > :not(caption) > * > * { padding: 0.8rem 1rem; }
+.mf-seller .table-hover > tbody > tr:hover > * { --bs-table-bg-state: rgba(var(--mf-primary-rgb), 0.05); }
+.mf-seller .badge { font-weight: 600; letter-spacing: 0.01em; }
+.mf-seller .alert { border: 0; border-radius: var(--mf-radius); box-shadow: var(--mf-shadow); }
+.mf-seller .page-link { border-radius: 0.5rem; margin: 0 0.1rem; border: 0; color: var(--mf-primary); }
+.mf-seller .page-item.active .page-link { background: var(--mf-primary); color: #fff; }
+.mf-seller .list-group-item { border-color: var(--mf-border); }
+.mf-seller .nav-tabs .nav-link.active, .mf-seller .nav-pills .nav-link.active { color: var(--mf-primary); }
+.mf-seller .dropdown-menu { border: 0; border-radius: var(--mf-radius); box-shadow: var(--mf-shadow-lg); padding: 0.4rem; }
+.mf-seller .dropdown-item { border-radius: 0.5rem; }
+.mf-seller .dropdown-item.active, .mf-seller .dropdown-item:active { background: var(--mf-primary); }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 575.98px) {
+  .seller-main { padding: 1rem !important; }
+  .chart-box { height: 240px; }
+  .mf-seller h2.h3 { font-size: 1.35rem; }
+}

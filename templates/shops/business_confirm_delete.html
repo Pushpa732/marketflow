@@ -1,0 +1,29 @@
+{% extends "seller/base_seller.html" %}
+
+{% block title %}Delete business | MarketFlow{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-lg-6">
+    <h2 class="h3 mb-3">Delete {{ shop.name }}?</h2>
+
+    {% if order_total %}
+      <div class="alert alert-warning">
+        This business has {{ order_total }} order{{ order_total|pluralize }}, so it <strong>cannot be deleted</strong>.
+        Customers and your reports depend on those orders. Deactivate the business instead.
+      </div>
+      <a href="{% url 'shops:business_list' %}" class="btn btn-outline-secondary">Back to my businesses</a>
+    {% else %}
+      <div class="alert alert-danger">
+        This permanently deletes <strong>{{ shop.name }}</strong> and its
+        <strong>{{ product_total }}</strong> product{{ product_total|pluralize }}. This cannot be undone.
+      </div>
+      <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Yes, delete this business</button>
+        <a href="{% url 'shops:business_list' %}" class="btn btn-outline-secondary">Cancel</a>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

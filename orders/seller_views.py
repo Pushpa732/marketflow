@@ -9,7 +9,7 @@ from django.views.decorators.http import require_POST
 from accounts.decorators import seller_required
 from payments.models import Payment
 from payments.services import available_payment_actions
-from shops.models import Shop
+from shops.helpers import current_shop
 
 from .models import Order
 from .workflow import OrderTransitionError, apply_seller_action
@@ -25,10 +25,6 @@ SUCCESS_MESSAGES = {
 }
 
 
-def _seller_shop(user):
-    return Shop.objects.filter(owner=user).first()
-
-
 def _query_string(request):
     """Current address parameters without 'page', so paging keeps the filters."""
     params = request.GET.copy()
@@ -39,7 +35,7 @@ def _query_string(request):
 
 @seller_required
 def seller_order_list(request):
-    shop = _seller_shop(request.user)
+    shop = current_shop(request)
     if shop is None:
         messages.error(request, "Please create your shop before managing orders.")
         return redirect("shops:shop_profile")
@@ -92,7 +88,7 @@ def seller_order_list(request):
 
 @seller_required
 def seller_order_detail(request, order_number):
-    shop = _seller_shop(request.user)
+    shop = current_shop(request)
     if shop is None:
         messages.error(request, "Please create your shop before managing orders.")
         return redirect("shops:shop_profile")
@@ -124,7 +120,7 @@ def seller_order_detail(request, order_number):
 @seller_required
 @require_POST
 def seller_order_action(request, order_number):
-    shop = _seller_shop(request.user)
+    shop = current_shop(request)
     if shop is None:
         messages.error(request, "Please create your shop before managing orders.")
         return redirect("shops:shop_profile")

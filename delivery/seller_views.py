@@ -4,7 +4,7 @@ from django.views.decorators.http import require_POST
 
 from accounts.decorators import seller_required
 from orders.models import Order
-from shops.models import Shop
+from shops.helpers import current_shop
 
 from .forms import DeliveryForm
 from .models import Delivery
@@ -21,13 +21,9 @@ SUCCESS_MESSAGES = {
 }
 
 
-def _seller_shop(user):
-    return Shop.objects.filter(owner=user).first()
-
-
 @seller_required
 def seller_delivery(request, order_number):
-    shop = _seller_shop(request.user)
+    shop = current_shop(request)
     if shop is None:
         messages.error(request, "Please create your shop before managing orders.")
         return redirect("shops:shop_profile")
@@ -71,7 +67,7 @@ def seller_delivery(request, order_number):
 @seller_required
 @require_POST
 def seller_delivery_action(request, order_number):
-    shop = _seller_shop(request.user)
+    shop = current_shop(request)
     if shop is None:
         messages.error(request, "Please create your shop before managing orders.")
         return redirect("shops:shop_profile")

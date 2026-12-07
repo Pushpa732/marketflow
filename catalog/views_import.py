@@ -5,7 +5,7 @@ from django.http import HttpResponse
 from django.shortcuts import redirect, render
 
 from accounts.decorators import seller_required
-from shops.models import Shop
+from shops.helpers import current_shop
 
 from .forms import ProductImportForm
 from .importers import ALL_COLUMNS, CSVFormatError, import_products, read_csv_rows
@@ -15,7 +15,7 @@ MAX_ERRORS_SHOWN = 50
 
 @seller_required
 def product_import(request):
-    shop = Shop.objects.filter(owner=request.user).first()
+    shop = current_shop(request)
     if shop is None:
         messages.error(request, "Please create your shop before importing products.")
         return redirect("shops:shop_profile")

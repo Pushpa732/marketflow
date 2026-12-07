@@ -4,7 +4,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from accounts.decorators import seller_required
-from shops.models import Shop
+from shops.helpers import current_shop
 
 from .forms import ProductForm, ProductImageForm
 from .models import Product, ProductImage
@@ -12,13 +12,9 @@ from .models import Product, ProductImage
 MAX_IMAGES_PER_PRODUCT = 5
 
 
-def _get_shop(user):
-    return Shop.objects.filter(owner=user).first()
-
-
 @seller_required
 def product_list(request):
-    shop = _get_shop(request.user)
+    shop = current_shop(request)
     if shop is None:
         messages.error(request, "Please create your shop before managing products.")
         return redirect("shops:shop_profile")
@@ -30,7 +26,7 @@ def product_list(request):
 
 @seller_required
 def product_create(request):
-    shop = _get_shop(request.user)
+    shop = current_shop(request)
     if shop is None:
         messages.error(request, "Please create your shop before adding products.")
         return redirect("shops:shop_profile")
@@ -51,7 +47,7 @@ def product_create(request):
 
 @seller_required
 def product_edit(request, pk):
-    shop = _get_shop(request.user)
+    shop = current_shop(request)
     if shop is None:
         messages.error(request, "Please create your shop before managing products.")
         return redirect("shops:shop_profile")
@@ -72,7 +68,7 @@ def product_edit(request, pk):
 
 @seller_required
 def product_delete(request, pk):
-    shop = _get_shop(request.user)
+    shop = current_shop(request)
     if shop is None:
         messages.error(request, "Please create your shop before managing products.")
         return redirect("shops:shop_profile")
@@ -89,7 +85,7 @@ def product_delete(request, pk):
 
 @seller_required
 def product_images(request, pk):
-    shop = _get_shop(request.user)
+    shop = current_shop(request)
     if shop is None:
         messages.error(request, "Please create your shop before managing products.")
         return redirect("shops:shop_profile")
@@ -126,7 +122,7 @@ def product_images(request, pk):
 @seller_required
 @require_POST
 def product_image_delete(request, pk, image_pk):
-    shop = _get_shop(request.user)
+    shop = current_shop(request)
     if shop is None:
         messages.error(request, "Please create your shop before managing products.")
         return redirect("shops:shop_profile")

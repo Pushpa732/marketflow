@@ -1,0 +1,77 @@
+/* MarketFlow shared design basics. Used by the seller and the customer interface. */
+
+:root {
+  --mf-primary: #4f46e5;
+  --mf-primary-dark: #4338ca;
+  --mf-primary-rgb: 79, 70, 229;
+  --mf-ink: #0f172a;
+  --mf-muted: #64748b;
+  --mf-bg: #f4f6fb;
+  --mf-border: #e5e7eb;
+  --mf-radius: 0.75rem;
+  --mf-shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --mf-shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.1);
+  --mf-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Page enter: a short fade and rise. "backwards" so hover effects still work afterwards. */
+@keyframes mf-fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+.mf-enter { animation: mf-fade-up 0.35s var(--mf-ease) backwards; }
+.mf-stagger > * { animation: mf-fade-up 0.4s var(--mf-ease) backwards; }
+.mf-stagger > :nth-child(2) { animation-delay: 0.06s; }
+.mf-stagger > :nth-child(3) { animation-delay: 0.12s; }
+.mf-stagger > :nth-child(4) { animation-delay: 0.18s; }
+.mf-stagger > :nth-child(n + 5) { animation-delay: 0.24s; }
+
+/* Skeleton: a shimmering placeholder shown until the real content is ready. */
+@keyframes mf-shimmer { to { transform: translateX(100%); } }
+.mf-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: #e9edf5;
+  border-radius: var(--mf-radius);
+}
+.mf-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+  animation: mf-shimmer 1.4s infinite;
+}
+.mf-skeleton canvas { opacity: 0; }
+
+/* Thin progress bar at the top while the next page loads. */
+@keyframes mf-progress {
+  0%   { transform: scaleX(0); }
+  70%  { transform: scaleX(0.8); }
+  100% { transform: scaleX(0.92); }
+}
+#mf-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 2000;
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: left;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, var(--mf-primary), #22d3ee);
+}
+#mf-progress.is-active { opacity: 1; animation: mf-progress 2.2s ease-out forwards; }
+
+/* People who ask their device for less motion get none. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .mf-skeleton::after { display: none; }
+}

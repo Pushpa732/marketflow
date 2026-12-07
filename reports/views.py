@@ -9,7 +9,7 @@ from django.shortcuts import redirect, render
 from django.utils import timezone
 
 from accounts.decorators import seller_required
-from shops.models import Shop
+from shops.helpers import current_shop
 
 from .forms import RangeForm
 from .services import (
@@ -23,10 +23,6 @@ from .services import (
 ALLOWED_DAYS = (7, 30, 90, 365)
 CUSTOMERS_PER_PAGE = 20
 NO_SHOP_MESSAGE = "Please create your shop to see reports."
-
-
-def _seller_shop(user):
-    return Shop.objects.filter(owner=user).first()
 
 
 def _months_back_start(today, months):
@@ -84,7 +80,7 @@ def _csv_response(report, view):
 
 @seller_required
 def sales_report(request):
-    shop = _seller_shop(request.user)
+    shop = current_shop(request)
     if shop is None:
         messages.error(request, NO_SHOP_MESSAGE)
         return redirect("shops:shop_profile")
@@ -117,7 +113,7 @@ def sales_report(request):
 
 @seller_required
 def products_report(request):
-    shop = _seller_shop(request.user)
+    shop = current_shop(request)
     if shop is None:
         messages.error(request, NO_SHOP_MESSAGE)
         return redirect("shops:shop_profile")
@@ -141,7 +137,7 @@ def products_report(request):
 
 @seller_required
 def customers_report(request):
-    shop = _seller_shop(request.user)
+    shop = current_shop(request)
     if shop is None:
         messages.error(request, NO_SHOP_MESSAGE)
         return redirect("shops:shop_profile")

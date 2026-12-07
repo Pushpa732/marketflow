@@ -332,3 +332,30 @@
 | TC-226 | Dashboard isolation | NFR-06 | Open the dashboard of seller 1 while seller 2 has orders | Only seller 1's data appears | As expected | Pass |
 | TC-227 | Separate layouts | FR-58 | Open seller pages and customer pages | Sellers see the sidebar layout, customers the normal layout | As expected | Pass |
 | TC-228 | Account settings | FR-59 | Change name, email, phone, and password | Saved; username and role cannot be changed | As expected | Pass |
+
+## Enhancement Phase 3: Business Switcher and Overview
+
+| ID | Scenario | Related Req. | Steps | Expected Result | Actual Result | Status |
+|---|---|---|---|---|---|---|
+| TC-237 | Switcher lists own businesses | FR-63 | Open the dropdown as a seller with two businesses | Only the seller's businesses; the current one is marked | As expected | Pass |
+| TC-238 | Switch keeps the page | FR-63 | Switch business on the product list, orders, and reports pages | Same page, other business's data | As expected | Pass |
+| TC-239 | Switch from a detail page | FR-63 | Switch business on a form or order page | Goes to the dashboard | As expected | Pass |
+| TC-240 | Reports follow the business | FR-62 | Download the sales CSV and open the inventory report for two businesses | Each shows only its own data | As expected | Pass |
+| TC-241 | Overview totals | FR-64 | Open All businesses with orders in two businesses | Revenue, orders, products, and customers are combined; other sellers excluded | As expected | Pass |
+| TC-242 | Overview details | FR-64 | Check recent orders, best sellers, and low stock | Combined across the seller's businesses only | As expected | Pass |
+| TC-243 | Open an order from the overview | FR-64 | Click an order of another business | Switches to that business and opens the order | As expected | Pass |
+| TC-244 | Overview is read-only and private | NFR-06 | Customer and visitor open the overview | 403 and login redirect | As expected | Pass |
+
+## Enhancement Phase 4A: Modern Seller Interface
+
+| ID | Scenario | Related Req. | Steps | Expected Result | Actual Result | Status |
+|---|---|---|---|---|---|---|
+| TC-245 | Static files | NFR-17 | Open a seller page | Stylesheets and scripts load | As expected | Pass |
+| TC-246 | Chart data | FR-65 | Open the dashboard with orders | Sales and status charts match the real numbers | As expected | Pass |
+| TC-247 | Chart range | FR-65 | Click 7, 14, and 30 days | Chart updates without a reload | As expected | Pass |
+| TC-248 | Overview charts | FR-65 | Open All businesses | Combined sales and revenue by business; only own businesses | As expected | Pass |
+| TC-249 | Chart data safety | NFR-04 | Name a business with script text | Page is not broken; text shown safely | As expected | Pass |
+| TC-250 | Chart library fails | NFR-09 | Block the chart script | Friendly message; all numbers still shown | As expected | Pass |
+| TC-251 | Reduced motion | NFR-14 | Enable reduced motion and reload | No animations; counters show final numbers | As expected | Pass |
+| TC-252 | Responsive seller layout | NFR-14 | Open seller pages on a phone-sized window | One column; sidebar opens from the menu button | As expected | Pass |
+| TC-253 | Customer pages unchanged | NFR-15 | Open customer pages | No seller styles applied | As expected | Pass |

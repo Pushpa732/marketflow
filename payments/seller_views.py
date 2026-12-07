@@ -4,7 +4,7 @@ from django.views.decorators.http import require_POST
 
 from accounts.decorators import seller_required
 from orders.models import Order
-from shops.models import Shop
+from shops.helpers import current_shop
 
 from .services import PaymentActionError, apply_payment_action
 
@@ -19,7 +19,7 @@ SUCCESS_MESSAGES = {
 @seller_required
 @require_POST
 def seller_payment_action(request, order_number):
-    shop = Shop.objects.filter(owner=request.user).first()
+    shop = current_shop(request)
     if shop is None:
         messages.error(request, "Please create your shop before managing orders.")
         return redirect("shops:shop_profile")
