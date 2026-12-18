@@ -1,0 +1,11 @@
+{% if row %}
+  <div class="alert alert-{% if row.state == 'removed' %}danger{% else %}warning{% endif %}">
+    <strong>This product was {{ row.get_state_display|lower }} by the marketplace administrator.</strong>
+    Reason: {{ row.get_reason_display }}.
+    {% if row.note %}<div class="mt-1">Note: {{ row.note }}</div>{% endif %}
+    <div class="small mt-1">
+      You cannot publish it until the administrator enables it again. You can still correct the details.
+      Orders already placed are not affected.
+    </div>
+  </div>
+{% endif %}

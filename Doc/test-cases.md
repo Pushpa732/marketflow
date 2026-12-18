@@ -385,3 +385,30 @@
 | TC-267 | Two businesses, one checkout | FR-60, FR-62 | Customer buys from two businesses of one seller | Two orders; each only in its own business; overview adds both | As expected | Pass |
 | TC-268 | Full regression | All | Run all automated tests | All pass | As expected | Pass |
 | TC-269 | Manual browser checklist | All | Run the 18-step checklist as visitor, customer, seller, and second seller | All steps pass | As expected | Pass |
+
+## Admin Panel Phase 1: Foundation
+
+| ID | Scenario | Related Req. | Steps | Expected Result | Actual Result | Status |
+|---|---|---|---|---|---|---|
+| TC-270 | Who may enter | FR-67 | Open /panel/ as visitor, customer, seller, staff-only user, administrator, superuser | Login redirect, 403, 403, 403, then both administrators see the dashboard | As expected | Pass |
+| TC-271 | Every panel address is guarded | FR-67 | The test walks every address under /panel/ | Same result for all | As expected | Pass |
+| TC-272 | Dashboard numbers | FR-67 | Create users, shops, products, and orders of different statuses and ages | Counts and the 30-day order value are correct | As expected | Pass |
+| TC-273 | Audit log is permanent | FR-68 | Try to change or delete an entry (code and Django admin) | Refused | As expected | Pass |
+| TC-274 | Admin sign-ins are recorded | FR-68 | Sign in as an administrator, a seller, and with a wrong password | Only the administrator's sign-in is logged | As expected | Pass |
+| TC-275 | Audit log filters | FR-68 | Filter by action, administrator, and dates; open page 2 | Correct results; filters kept across pages; bad dates ignored | As expected | Pass |
+| TC-276 | Login redirect | FR-67 | Log in as administrator, seller, and customer | Panel, seller dashboard, homepage; safe next address still wins | As expected | Pass |
+
+## Admin Panel Phase 2: Product Moderation
+
+| ID | Scenario | Related Req. | Steps | Expected Result | Actual Result | Status |
+|---|---|---|---|---|---|---|
+| TC-277 | All products listed | FR-69 | Open Products as administrator | Every product of every shop | As expected | Pass |
+| TC-278 | Search and filters | FR-69 | Search, filter by shop, category, status, and price; sort; open page 2 | Correct results; filters kept; bad input ignored | As expected | Pass |
+| TC-279 | Disable with a reason | FR-70 | Disable a product, choose a reason | Hidden; audit entry with reason | As expected | Pass |
+| TC-280 | Reason rules | FR-70 | Save without a reason, or "Other" without a note | Refused; nothing changes | As expected | Pass |
+| TC-281 | Remove and restore | FR-70 | Remove a product, then restore it | Hidden for good until restored; audit entries | As expected | Pass |
+| TC-282 | Hidden everywhere | FR-71 | Search, list, open the page of a disabled product | Not found; other products unaffected | As expected | Pass |
+| TC-283 | Seller cannot publish again | FR-71 | Seller ticks Published and saves | Product stays hidden | As expected | Pass |
+| TC-284 | Enable restores the old state | FR-70 | Enable a disabled product (published and draft) | Published stays published; draft stays draft | As expected | Pass |
+| TC-285 | Seller sees why | FR-72 | Seller opens the dashboard alert and the notices page | Own switched-off products with reasons; no other seller's | As expected | Pass |
+| TC-286 | Only administrators moderate | FR-70 | Visitor, customer, and seller call every moderation address | Login redirect or 403; nothing changes | As expected | Pass |

@@ -12,6 +12,8 @@ class RoleAwareLoginView(auth_views.LoginView):
 
     def get_default_redirect_url(self):
         user = self.request.user
+        if user.is_authenticated and (getattr(user, "role", "") == "admin" or user.is_superuser):
+            return reverse("panel:dashboard")
         if user.is_authenticated and getattr(user, "is_seller", False):
             return reverse("shops:seller_dashboard")
         return super().get_default_redirect_url()

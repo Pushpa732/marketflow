@@ -1,5 +1,6 @@
 {% extends "seller/base_seller.html" %}
 {% load l10n static %}
+{% load moderation_tags %}
 
 {% block title %}Seller Dashboard | MarketFlow{% endblock %}
 
@@ -30,6 +31,7 @@
   </div>
 
   {% if stats.pending %}
+    {% moderation_alert %}
     <div class="alert alert-warning">
       You have <strong>{{ stats.pending }}</strong> new order{{ stats.pending|pluralize }} waiting for your attention.
       <a href="{% url 'orders:seller_order_list' %}?status=pending" class="alert-link">View pending orders</a>

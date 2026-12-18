@@ -1,0 +1,113 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}{{ product.name }} | Admin panel | MarketFlow{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb small">
+    <li class="breadcrumb-item"><a href="{% url 'panel:product_list' %}">Products</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
+  </ol>
+</nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div>
+    <h2 class="h3 mb-1">{{ product.name }}</h2>
+    {% if restriction %}
+      {% if restriction.state == "removed" %}<span class="badge text-bg-danger">Removed by admin</span>{% else %}<span class="badge text-bg-warning">Disabled by admin</span>{% endif %}
+    {% elif product.is_published %}
+      <span class="badge bg-success">Published</span>
+    {% else %}
+      <span class="badge bg-secondary">Draft</span>
+    {% endif %}
+  </div>
+  {% if product.is_published and product.shop.is_published %}
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'marketplace:product_detail' product.slug %}" target="_blank" rel="noopener">
+      <i class="bi bi-box-arrow-up-right"></i> See it on the site
+    </a>
+  {% endif %}
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card mb-3">
+      <div class="card-header">The product</div>
+      <dl class="row mb-0 p-3 small">
+        <dt class="col-sm-4">Shop</dt><dd class="col-sm-8">{{ product.shop.name }}</dd>
+        <dt class="col-sm-4">Seller</dt><dd class="col-sm-8">{{ product.shop.owner.username }}</dd>
+        <dt class="col-sm-4">Category</dt><dd class="col-sm-8">{{ product.category.name|default:"-" }}</dd>
+        <dt class="col-sm-4">Price</dt><dd class="col-sm-8">৳ {{ product.price }}</dd>
+        <dt class="col-sm-4">Stock</dt><dd class="col-sm-8">{{ product.stock }}</dd>
+        <dt class="col-sm-4">Added</dt><dd class="col-sm-8">{{ product.created_at|date:"d M Y, H:i" }}</dd>
+        <dt class="col-sm-4">Description</dt><dd class="col-sm-8" style="white-space: pre-wrap;">{{ product.description|default:"-" }}</dd>
+      </dl>
+    </div>
+
+    <div class="card">
+      <div class="card-header">History</div>
+      <ul class="list-group list-group-flush">
+        {% for entry in history %}
+          <li class="list-group-item">
+            <div class="d-flex justify-content-between">
+              <span><span class="badge text-bg-light border">{{ entry.action }}</span> by {{ entry.actor_name }}</span>
+              <span class="small text-muted">{{ entry.created_at|date:"d M Y, H:i" }}</span>
+            </div>
+            <div class="small">{{ entry.details }}</div>
+          </li>
+        {% empty %}
+          <li class="list-group-item text-muted">Nothing has been done to this product yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    {% if restriction %}
+      <div class="alert alert-{% if restriction.state == 'removed' %}danger{% else %}warning{% endif %}">
+        <strong>{{ restriction.get_state_display }}</strong> for the reason <strong>{{ restriction.get_reason_display }}</strong>.
+        {% if restriction.note %}<div class="mt-1">Note: {{ restriction.note }}</div>{% endif %}
+        <div class="small mt-1">By {{ restriction.moderated_by_name }}, {{ restriction.updated_at|date:"d M Y, H:i" }}. The seller can see this.</div>
+      </div>
+      <form method="post" action="{% url 'panel:product_enable' product.pk %}" class="mb-3">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-success">
+          {% if restriction.state == "removed" %}Restore this product{% else %}Enable this product again{% endif %}
+        </button>
+        <div class="form-text">It goes back as {% if restriction.was_published %}published{% else %}a draft{% endif %}, as it was before.</div>
+      </form>
+    {% endif %}
+
+    <div class="card">
+      <div class="card-header">{% if restriction %}Change the decision{% else %}Disable or remove this product{% endif %}</div>
+      <div class="card-body">
+        <form method="post" action="{% url 'panel:product_moderate' product.pk %}" novalidate>
+          {% csrf_token %}
+          {% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+
+          <div class="mb-3">
+            {% for radio in form.action %}
+              <div class="form-check">{{ radio.tag }}<label class="form-check-label" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label></div>
+            {% endfor %}
+            {% for error in form.action.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.reason.id_for_label }}">Reason</label>
+            {{ form.reason }}
+            {% for error in form.reason.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.note.id_for_label }}">{{ form.note.label }}</label>
+            {{ form.note }}
+            {% for error in form.note.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            <div class="form-text">The seller sees the reason and this note. Choose "Other" only if no reason fits, and then write the note.</div>
+          </div>
+          <button type="submit" class="btn btn-danger">Save decision</button>
+        </form>
+        <p class="small text-muted mt-3 mb-0">
+          Orders already placed are not affected. Customers can no longer find, add, or buy this product.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -30,7 +30,8 @@ INSTALLED_APPS = [
      "delivery",
      "reviews",
      "reports",
-     "ai_assistant"
+     "ai_assistant",
+     "panel",
 ]
 AUTH_USER_MODEL = "accounts.User"
 

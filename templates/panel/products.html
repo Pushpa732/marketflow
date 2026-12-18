@@ -1,0 +1,117 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}Products | Admin panel | MarketFlow{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h2 class="h3 mb-0">Products</h2>
+    <p class="text-muted mb-0">Every product of every shop. Disable or remove products that break the rules.</p>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <span class="badge text-bg-light border">{{ counts.all }} products</span>
+    <span class="badge text-bg-warning">{{ counts.disabled }} disabled</span>
+    <span class="badge text-bg-danger">{{ counts.removed }} removed</span>
+  </div>
+</div>
+
+<form method="get" class="card mb-3">
+  <div class="card-body row g-2 align-items-end">
+    <div class="col-md-6 col-lg-3">
+      <label class="form-label small mb-1" for="f-q">Search</label>
+      <input id="f-q" name="q" value="{{ filters.q }}" class="form-control form-control-sm" maxlength="100" placeholder="Product or shop name">
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <label class="form-label small mb-1" for="f-shop">Shop</label>
+      <select id="f-shop" name="shop" class="form-select form-select-sm">
+        <option value="">All shops</option>
+        {% for shop in shops %}<option value="{{ shop.pk }}" {% if shop.pk == filters.shop %}selected{% endif %}>{{ shop.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <label class="form-label small mb-1" for="f-category">Category</label>
+      <select id="f-category" name="category" class="form-select form-select-sm">
+        <option value="">All categories</option>
+        {% for category in categories %}<option value="{{ category.pk }}" {% if category.pk == filters.category %}selected{% endif %}>{{ category.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <label class="form-label small mb-1" for="f-status">Status</label>
+      <select id="f-status" name="status" class="form-select form-select-sm">
+        {% for value, label in status_choices %}<option value="{{ value }}" {% if value == filters.status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-lg-2">
+      <label class="form-label small mb-1" for="f-min">Lowest price</label>
+      <input id="f-min" name="min" value="{{ filters.min }}" class="form-control form-control-sm" inputmode="decimal" placeholder="0">
+    </div>
+    <div class="col-6 col-lg-2">
+      <label class="form-label small mb-1" for="f-max">Highest price</label>
+      <input id="f-max" name="max" value="{{ filters.max }}" class="form-control form-control-sm" inputmode="decimal" placeholder="any">
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <label class="form-label small mb-1" for="f-sort">Sort</label>
+      <select id="f-sort" name="sort" class="form-select form-select-sm">
+        {% for value, label in sort_choices %}<option value="{{ value }}" {% if value == filters.sort %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-6 col-lg-2 d-flex gap-2">
+      <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+      <a href="{% url 'panel:product_list' %}" class="btn btn-outline-secondary btn-sm">Clear</a>
+    </div>
+  </div>
+</form>
+
+<div class="card">
+  {% if page.object_list %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead><tr><th>Product</th><th>Shop and seller</th><th>Category</th><th class="text-end">Price</th><th class="text-end">Stock</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          {% for product in page %}
+            <tr>
+              <td>
+                <a href="{% url 'panel:product_detail' product.pk %}" class="fw-semibold text-decoration-none">{{ product.name }}</a>
+                <div class="small text-muted">Added {{ product.created_at|date:"d M Y" }}</div>
+              </td>
+              <td>{{ product.shop.name }}<div class="small text-muted">{{ product.shop.owner.username }}</div></td>
+              <td>{{ product.category.name|default:"-" }}</td>
+              <td class="text-end">৳ {{ product.price }}</td>
+              <td class="text-end">{{ product.stock }}</td>
+              <td>
+                {% with row=product.moderation %}
+                  {% if row %}
+                    {% if row.state == "removed" %}<span class="badge text-bg-danger">Removed</span>{% else %}<span class="badge text-bg-warning">Disabled</span>{% endif %}
+                    <div class="small text-muted">{{ row.get_reason_display }}</div>
+                  {% elif product.is_published %}
+                    <span class="badge bg-success">Published</span>
+                  {% else %}
+                    <span class="badge bg-secondary">Draft</span>
+                  {% endif %}
+                {% endwith %}
+              </td>
+              <td class="text-end"><a class="btn btn-outline-primary btn-sm" href="{% url 'panel:product_detail' product.pk %}">Review</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="card-body text-muted">No products match.</div>
+  {% endif %}
+</div>
+
+{% if page.paginator.num_pages > 1 %}
+  <nav class="d-flex justify-content-between align-items-center mt-3" aria-label="Pages">
+    <div class="small text-muted">Page {{ page.number }} of {{ page.paginator.num_pages }} ({{ page.paginator.count }} products)</div>
+    <ul class="pagination mb-0">
+      {% if page.has_previous %}
+        <li class="page-item"><a class="page-link" href="?{% if query %}{{ query }}&amp;{% endif %}page={{ page.previous_page_number }}">Previous</a></li>
+      {% endif %}
+      {% if page.has_next %}
+        <li class="page-item"><a class="page-link" href="?{% if query %}{{ query }}&amp;{% endif %}page={{ page.next_page_number }}">Next</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+{% endif %}
+{% endblock %}

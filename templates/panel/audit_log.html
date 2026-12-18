@@ -1,0 +1,79 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}Audit log | Admin panel | MarketFlow{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <h2 class="h3 mb-0">Audit log</h2>
+  <p class="text-muted mb-0">A permanent record of what administrators did. Entries cannot be changed or deleted.</p>
+</div>
+
+<form method="get" class="card mb-3">
+  <div class="card-body row g-2 align-items-end">
+    <div class="col-sm-6 col-lg-3">
+      <label class="form-label small mb-1" for="f-action">Action</label>
+      <select id="f-action" name="action" class="form-select form-select-sm">
+        <option value="">All actions</option>
+        {% for name in actions %}
+          <option value="{{ name }}" {% if name == filters.action %}selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <label class="form-label small mb-1" for="f-actor">Administrator</label>
+      <input id="f-actor" name="actor" value="{{ filters.actor }}" class="form-control form-control-sm" maxlength="150" placeholder="username">
+    </div>
+    <div class="col-sm-6 col-lg-2">
+      <label class="form-label small mb-1" for="f-from">From</label>
+      <input id="f-from" type="date" name="from" value="{{ filters.from }}" class="form-control form-control-sm">
+    </div>
+    <div class="col-sm-6 col-lg-2">
+      <label class="form-label small mb-1" for="f-to">To</label>
+      <input id="f-to" type="date" name="to" value="{{ filters.to }}" class="form-control form-control-sm">
+    </div>
+    <div class="col-lg-2 d-flex gap-2">
+      <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+      <a href="{% url 'panel:audit_log' %}" class="btn btn-outline-secondary btn-sm">Clear</a>
+    </div>
+  </div>
+</form>
+
+<div class="card">
+  {% if page.object_list %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead><tr><th>When</th><th>Administrator</th><th>Action</th><th>About</th><th>Details</th></tr></thead>
+        <tbody>
+          {% for entry in page %}
+            <tr>
+              <td class="text-nowrap small">{{ entry.created_at|date:"d M Y, H:i:s" }}</td>
+              <td>{{ entry.actor_name }}</td>
+              <td><span class="badge text-bg-light border">{{ entry.action }}</span></td>
+              <td>
+                {% if entry.target_label %}{{ entry.target_label }} <span class="text-muted small">({{ entry.target_type }} #{{ entry.target_id }})</span>{% else %}<span class="text-muted">-</span>{% endif %}
+              </td>
+              <td class="small">{{ entry.details|default:"-" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="card-body text-muted">No entries match.</div>
+  {% endif %}
+</div>
+
+{% if page.paginator.num_pages > 1 %}
+  <nav class="d-flex justify-content-between align-items-center mt-3" aria-label="Pages">
+    <div class="small text-muted">Page {{ page.number }} of {{ page.paginator.num_pages }} ({{ page.paginator.count }} entries)</div>
+    <ul class="pagination mb-0">
+      {% if page.has_previous %}
+        <li class="page-item"><a class="page-link" href="?{% if query %}{{ query }}&amp;{% endif %}page={{ page.previous_page_number }}">Previous</a></li>
+      {% endif %}
+      {% if page.has_next %}
+        <li class="page-item"><a class="page-link" href="?{% if query %}{{ query }}&amp;{% endif %}page={{ page.next_page_number }}">Next</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+{% endif %}
+{% endblock %}

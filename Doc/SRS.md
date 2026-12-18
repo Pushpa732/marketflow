@@ -86,6 +86,13 @@ PostgreSQL (production), Git and GitHub.
 | FR-AI2 | The system shall help customers discover products and shops by interest, using keyword search first and AI-assisted interpretation as an optional enhancement. |
 | FR-AI3 | All core system functions shall continue to work if the AI service is unavailable. |
 
+## Admin Panel Requirements
+
+| ID | Requirement | Priority | Status |
+|---|---|---|---|
+| FR-67 | Administrators have a separate admin panel with a dashboard of the whole marketplace (users, shops, products, orders, sales charts). | High | Implemented |
+| FR-68 | Every administrator action is recorded in a permanent audit log that cannot be changed or deleted. | High | Implemented |
+
 ## 4. Non-Functional Requirements
 
 | ID | Category | Requirement |
@@ -119,3 +126,7 @@ PostgreSQL (production), Git and GitHub.
 | FR-64 | A seller can see an overview that combines all of their businesses. | Medium | Implemented |
 | FR-65 | The dashboard shows interactive sales charts (7, 14, and 30 days), an orders-by-status chart, and a revenue-by-business chart. | Medium | Implemented |
 | FR-66 | The customer and seller interfaces have a modern, responsive design, with separate layouts for each role. | Medium | Implemented |
+| FR-69 | The administrator can see all products of all shops in one list with search and filters (shop, category, status, price). | High | Implemented |
+| FR-70 | The administrator can disable (reversible) or remove (permanent, kept as evidence) a product, with a required reason. | High | Implemented |
+| FR-71 | A disabled or removed product is hidden from customers everywhere, and the seller cannot publish it again. | High | Implemented |
+| FR-72 | The seller can see which products were switched off and why. | Medium | Implemented |
