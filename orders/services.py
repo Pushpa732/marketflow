@@ -3,6 +3,7 @@ from decimal import Decimal
 from django.db import transaction
 
 from catalog.models import Product
+from panel.suspension import hide_suspended
 from payments.models import Payment
 from shops.models import Shop
 
@@ -35,13 +36,13 @@ def place_orders(*, customer, address, groups, expected_total, payment_method):
         # Lock the products so nobody else can change them while we work.
         products = {
             product.pk: product
-            for product in Product.objects.select_for_update(of=("self",))
+            for product in hide_suspended(Product.objects.select_for_update(of=("self",)))
             .filter(pk__in=list(wanted), is_published=True, shop__is_published=True)
             .order_by("pk")
         }
         shops = {
             shop.pk: shop
-            for shop in Shop.objects.filter(
+            for shop in hide_suspended(Shop.objects.all(), "pk").filter(
                 pk__in=[group["shop"].pk for group in groups], is_published=True
             )
         }

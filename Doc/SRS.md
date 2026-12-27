@@ -92,6 +92,12 @@ PostgreSQL (production), Git and GitHub.
 |---|---|---|---|
 | FR-67 | Administrators have a separate admin panel with a dashboard of the whole marketplace (users, shops, products, orders, sales charts). | High | Implemented |
 | FR-68 | Every administrator action is recorded in a permanent audit log that cannot be changed or deleted. | High | Implemented |
+| FR-73 | Customers who ordered from a shop can report it; the administrator works through a complaint queue with notes. | High | Implemented |
+| FR-74 | The administrator can warn a shop owner; the warning stays on the seller pages until acknowledged. | High | Implemented |
+| FR-75 | The administrator can suspend a shop, with a reason and an optional end date, and lift it. A suspended shop is hidden and takes no new orders. | High | Implemented |
+| FR-76 | The administrator sets default and per-seller commission rates, with history. | High | Implemented |
+| FR-77 | Monthly commission statements are generated once per seller from completed and paid orders (product subtotal only); later refunds are deducted from the next statement. | High | Implemented |
+| FR-78 | The administrator records and voids commission payments and exports CSV; sellers have a read-only commission page. | High | Implemented |
 
 ## 4. Non-Functional Requirements
 

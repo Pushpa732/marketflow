@@ -1,8 +1,10 @@
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from django.views.decorators.http import require_POST
 
 from accounts.decorators import seller_required
 
-from .models import ProductModeration
+from .models import ProductModeration, ShopWarning
 
 
 @seller_required
@@ -14,3 +16,13 @@ def notices(request):
         .order_by("-updated_at")
     )
     return render(request, "panel/seller_notices.html", {"rows": rows})
+
+
+@seller_required
+@require_POST
+def acknowledge_warning(request, pk):
+    row = get_object_or_404(ShopWarning, pk=pk, shop__owner=request.user)
+    if row.acknowledged_at is None:
+        row.acknowledged_at = timezone.now()
+        row.save(update_fields=["acknowledged_at"])
+    return redirect("shops:seller_dashboard")

@@ -1,0 +1,28 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}Commission rates | Admin panel | MarketFlow{% endblock %}
+
+{% block content %}
+<h2 class="h3 mb-3">Commission rates</h2>
+<div class="row g-3">
+  <div class="col-lg-4">
+    <form method="post" class="card card-body" novalidate>
+      {% csrf_token %}{{ form.non_field_errors }}{{ form.as_div }}
+      <button class="btn btn-primary mt-3">Save rate</button>
+      <p class="small text-muted mt-2 mb-0">Old statements keep their rate. To charge nothing for a period, set 0.</p>
+    </form>
+  </div>
+  <div class="col-lg-8">
+    <div class="card"><div class="table-responsive">
+      <table class="table mb-0">
+        <thead><tr><th>Seller</th><th class="text-end">Rate</th><th>From</th><th>Set by</th></tr></thead>
+        <tbody>
+          {% for row in history %}
+            <tr><td>{{ row.seller.username|default:"Default" }}</td><td class="text-end">{{ row.percent }}%</td><td>{{ row.effective_from|date:"F Y" }}</td><td>{{ row.created_by_name }}<div class="small text-muted">{{ row.created_at|date:"d M Y" }}</div></td></tr>
+          {% empty %}<tr><td colspan="4" class="text-muted">No rate yet. Set a default rate first.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

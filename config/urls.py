@@ -18,7 +18,10 @@ urlpatterns = [
     path("", include("ai_assistant.urls")),
     path("", include("marketplace.urls")),
     path("panel/", include("panel.urls")),
+    path("panel/commission/", include("commission.urls")),
+    path("seller/commission/", include("commission.seller_urls")),
     path("seller/moderation/", include("panel.seller_urls")),
+    path("report/", include("panel.customer_urls")),
 ]
 
 if settings.DEBUG:

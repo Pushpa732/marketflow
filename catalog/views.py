@@ -5,11 +5,22 @@ from django.views.decorators.http import require_POST
 
 from accounts.decorators import seller_required
 from shops.helpers import current_shop
+from panel.models import ProductModeration
 
 from .forms import ProductForm, ProductImageForm
 from .models import Product, ProductImage
 
 MAX_IMAGES_PER_PRODUCT = 5
+
+
+def _is_removed(product):
+    """A removed product is evidence: the seller can look at it but not change it."""
+    return ProductModeration.objects.filter(product=product, state=ProductModeration.State.REMOVED).exists()
+
+
+def _refuse_removed(request):
+    messages.error(request, "The administrator removed this product, so it cannot be changed.")
+    return redirect("catalog:product_list")
 
 
 @seller_required
@@ -53,6 +64,8 @@ def product_edit(request, pk):
         return redirect("shops:shop_profile")
 
     product = get_object_or_404(Product, pk=pk, shop=shop)
+    if request.method == "POST" and _is_removed(product):
+        return _refuse_removed(request)
 
     if request.method == "POST":
         form = ProductForm(request.POST, instance=product)
@@ -75,6 +88,10 @@ def product_delete(request, pk):
 
     product = get_object_or_404(Product, pk=pk, shop=shop)
 
+    if ProductModeration.objects.filter(product=product).exists():
+        messages.error(request, "The administrator switched this product off, so it cannot be deleted.")
+        return redirect("catalog:product_list")
+
     if request.method == "POST":
         product.delete()
         messages.success(request, "Product deleted.")
@@ -91,6 +108,8 @@ def product_images(request, pk):
         return redirect("shops:shop_profile")
 
     product = get_object_or_404(Product, pk=pk, shop=shop)
+    if request.method == "POST" and _is_removed(product):
+        return _refuse_removed(request)
 
     if request.method == "POST":
         if product.images.count() >= MAX_IMAGES_PER_PRODUCT:
@@ -126,6 +145,11 @@ def product_image_delete(request, pk, image_pk):
     if shop is None:
         messages.error(request, "Please create your shop before managing products.")
         return redirect("shops:shop_profile")
+
+    if request.method == "POST" and ProductModeration.objects.filter(
+        product_id=pk, product__shop=shop, state=ProductModeration.State.REMOVED
+    ).exists():
+        return _refuse_removed(request)
 
     image = get_object_or_404(ProductImage, pk=image_pk, product__pk=pk, product__shop=shop)
     image.image.delete(save=False)

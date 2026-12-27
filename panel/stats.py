@@ -6,11 +6,25 @@ from django.db.models import Count, Q, Sum
 from django.utils import timezone
 
 from catalog.models import Product
+from commission.services import unpaid_commission
 from orders.models import Order
 from reports.services import ACCEPTED_STATUSES
 from shops.models import Shop
 
+from .models import Complaint, ProductModeration
+from .suspension import active_suspensions
+
 RECENT = 5
+
+
+def attention_counts():
+    """What the administrator should look at."""
+    return {
+        "complaints": Complaint.objects.filter(status__in=Complaint.UNFINISHED).count(),
+        "disabled": ProductModeration.objects.filter(state=ProductModeration.State.DISABLED).count(),
+        "suspended": active_suspensions().values("shop_id").distinct().count(),
+        "unpaid": unpaid_commission(),
+    }
 
 
 def platform_overview():

@@ -32,6 +32,7 @@ INSTALLED_APPS = [
      "reports",
      "ai_assistant",
      "panel",
+     "commission",
 ]
 AUTH_USER_MODEL = "accounts.User"
 

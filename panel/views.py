@@ -16,7 +16,7 @@ from . import moderation
 from .forms import ModerationForm
 from .models import AuditLog, ProductModeration
 from .permissions import admin_required
-from .stats import platform_overview
+from .stats import attention_counts, platform_overview
 
 AUDIT_PAGE_SIZE = 25
 PRODUCT_PAGE_SIZE = 25
@@ -30,6 +30,7 @@ def dashboard(request):
     shop_ids = list(Shop.objects.values_list("pk", flat=True))
     context = {
         "stats": platform_overview(),
+        "attention": attention_counts(),
         "charts": {"daily": daily_sales(shop_ids), "statuses": status_breakdown(shop_ids)},
     }
     return render(request, "panel/dashboard.html", context)

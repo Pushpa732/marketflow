@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load review_tags %}
+{% load review_tags moderation_tags %}
 
 {% block title %}{{ shop.name }} | MarketFlow{% endblock %}
 
@@ -24,6 +24,11 @@
     </div>
   </div>
 </div>
+
+{% may_report shop as reportable %}
+{% if reportable %}
+  <p class="text-end"><a class="btn btn-outline-danger btn-sm" href="{% url 'report:shop' shop.slug %}">Report this shop</a></p>
+{% endif %}
 
 <h4 class="mb-3">Products</h4>
 

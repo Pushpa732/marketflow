@@ -1,0 +1,18 @@
+<div class="card mb-3"><div class="card-body">
+  <div>Commission on sales: ৳ {{ statement.sales_commission }} (rate {{ statement.rate }}% on ৳ {{ statement.sales_total }})</div>
+  <div>Minus refunds: ৳ {{ statement.refund_commission }}</div>
+  <div>Minus credit from before: ৳ {{ statement.credit_brought }}</div>
+  <div class="fw-semibold">Commission due: ৳ {{ statement.commission_due }}</div>
+  <div>Paid: ৳ {{ statement.paid }} &middot; Balance: ৳ {{ statement.balance }} &middot; {{ statement.status }}</div>
+  {% if statement.credit_carried %}<div class="text-success">Credit carried to the next statement: ৳ {{ statement.credit_carried }}</div>{% endif %}
+</div></div>
+<div class="card mb-3"><div class="card-header">Orders behind these numbers</div><div class="table-responsive">
+  <table class="table mb-0">
+    <thead><tr><th>Order</th><th>Shop</th><th>Type</th><th>Date</th><th class="text-end">Subtotal</th><th class="text-end">Rate</th><th class="text-end">Commission</th></tr></thead>
+    <tbody>
+      {% for line in lines %}
+        <tr><td>{{ line.order.order_number }}</td><td>{{ line.order.shop.name }}</td><td>{{ line.get_kind_display }}</td><td>{{ line.occurred_on|date:"d M Y" }}</td><td class="text-end">{{ line.amount }}</td><td class="text-end">{{ line.rate }}%</td><td class="text-end">{% if line.kind == "refund" %}-{% endif %}{{ line.commission }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div></div>

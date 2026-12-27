@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from catalog.models import Product
+from panel.suspension import hide_suspended
 
 CART_SESSION_KEY = "cart"
 MAX_QUANTITY_PER_ITEM = 99
@@ -56,7 +57,7 @@ class Cart:
         """
         ids = [int(key) for key in self._items]
         products = (
-            Product.objects.filter(pk__in=ids, is_published=True, shop__is_published=True)
+            hide_suspended(Product.objects.filter(pk__in=ids, is_published=True, shop__is_published=True))
             .select_related("shop")
             .prefetch_related("images")
         )

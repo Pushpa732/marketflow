@@ -6,6 +6,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from catalog.models import Product
+from panel.suspension import hide_suspended
 
 from .cart import Cart
 
@@ -23,7 +24,7 @@ def _parse_quantity(text, allow_zero=False):
 
 def _get_public_product(product_id):
     return get_object_or_404(
-        Product, pk=product_id, is_published=True, shop__is_published=True
+        hide_suspended(Product.objects.all()), pk=product_id, is_published=True, shop__is_published=True
     )
 
 

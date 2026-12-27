@@ -5,6 +5,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from accounts.decorators import seller_required
+from panel.models import ProductModeration
 
 from .dashboard import business_rows
 from .forms import ShopForm
@@ -118,6 +119,11 @@ def business_delete(request, pk):
             )
             return redirect("shops:business_list")
         name = shop.name
+        if ProductModeration.objects.filter(product__shop=shop).exists():
+            messages.error(
+                request, f"{name} has products switched off by the administrator, so it cannot be deleted."
+            )
+            return redirect("shops:business_list")
         try:
             shop.delete()
         except ProtectedError:

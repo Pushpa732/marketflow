@@ -1,0 +1,12 @@
+{% extends "seller/base_seller.html" %}
+
+{% block title %}My statement | MarketFlow{% endblock %}
+
+{% block content %}
+<p class="small mb-1"><a href="{% url 'my_commission:list' %}">&larr; My commission</a></p>
+<h2 class="h3 mb-3">{{ statement.month|date:"F Y" }}</h2>
+{% include "commission/_statement_body.html" %}
+<div class="card"><div class="card-header">Payments received</div><ul class="list-group list-group-flush">
+  {% for p in payments %}{% if not p.voided_at %}<li class="list-group-item">৳ {{ p.amount }} &middot; {{ p.get_method_display }} {{ p.reference }} &middot; {{ p.paid_on|date:"d M Y" }}</li>{% endif %}{% endfor %}
+</ul></div>
+{% endblock %}

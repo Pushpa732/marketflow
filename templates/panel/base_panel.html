@@ -40,6 +40,19 @@
         <a class="seller-link {% if name == 'product_list' or name == 'product_detail' %}active{% endif %}" href="{% url 'panel:product_list' %}">
           <i class="bi bi-box-seam"></i> Products
         </a>
+        <a class="seller-link {% if name == 'shop_list' or name == 'shop_detail' %}active{% endif %}" href="{% url 'panel:shop_list' %}">
+          <i class="bi bi-shop"></i> Shops
+        </a>
+        <a class="seller-link {% if name == 'complaint_list' or name == 'complaint_detail' %}active{% endif %}" href="{% url 'panel:complaint_list' %}">
+          <i class="bi bi-flag"></i> Complaints
+        </a>
+        <div class="seller-section">Commission</div>
+        <a class="seller-link {% if name == 'overview' or name == 'statement' %}active{% endif %}" href="{% url 'commission:overview' %}">
+          <i class="bi bi-cash-coin"></i> Statements
+        </a>
+        <a class="seller-link {% if name == 'rates' %}active{% endif %}" href="{% url 'commission:rates' %}">
+          <i class="bi bi-percent"></i> Rates
+        </a>
         {% block sidebar_more %}{% endblock %}
         <div class="seller-section">Site</div>
         <a class="seller-link" href="{% url 'marketplace:home' %}">

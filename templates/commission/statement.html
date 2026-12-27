@@ -1,0 +1,32 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}Statement | Admin panel | MarketFlow{% endblock %}
+
+{% block content %}
+<p class="small mb-1"><a href="{% url 'commission:overview' %}?month={{ statement.month|date:'Y-m' }}">&larr; Commission</a></p>
+<h2 class="h3 mb-3">{{ statement.seller.username }}, {{ statement.month|date:"F Y" }}</h2>
+{% include "commission/_statement_body.html" %}
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card"><div class="card-header">Payments</div><ul class="list-group list-group-flush">
+    {% for p in payments %}
+      <li class="list-group-item">
+        <div {% if p.voided_at %}class="text-decoration-line-through text-muted"{% endif %}>৳ {{ p.amount }} &middot; {{ p.get_method_display }} {{ p.reference }} &middot; {{ p.paid_on|date:"d M Y" }} &middot; by {{ p.recorded_by_name }}</div>
+        {% if p.voided_at %}
+          <div class="small text-danger">Voided by {{ p.voided_by_name }}: {{ p.void_reason }}</div>
+        {% else %}
+          <form method="post" action="{% url 'commission:payment_void' p.pk %}" class="d-flex gap-2 mt-1">
+            {% csrf_token %}<input name="reason" class="form-control form-control-sm" placeholder="Why is it wrong?" minlength="5" required aria-label="Reason">
+            <button class="btn btn-outline-danger btn-sm">Void</button>
+          </form>
+        {% endif %}
+      </li>
+    {% empty %}<li class="list-group-item text-muted">No payments yet.</li>{% endfor %}
+  </ul></div></div>
+  {% if statement.balance > 0 %}
+    <div class="col-lg-5"><form method="post" class="card card-body" novalidate>
+      {% csrf_token %}{{ form.non_field_errors }}{{ form.as_div }}
+      <button class="btn btn-success mt-3">Record payment</button>
+    </form></div>
+  {% endif %}
+</div>
+{% endblock %}

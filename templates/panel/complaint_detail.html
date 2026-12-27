@@ -1,0 +1,35 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}Complaint #{{ complaint.pk }} | Admin panel | MarketFlow{% endblock %}
+
+{% block content %}
+<p class="small mb-1"><a href="{% url 'panel:complaint_list' %}">&larr; Complaints</a></p>
+<h2 class="h3 mb-3">Complaint #{{ complaint.pk }} <span class="badge text-bg-light border">{{ complaint.get_status_display }}</span></h2>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card"><div class="card-body">
+    <p class="mb-1">Shop: <a href="{% url 'panel:shop_detail' complaint.shop.pk %}">{{ complaint.shop.name }}</a></p>
+    <p class="mb-1">Customer: {{ complaint.customer.username }}</p>
+    <p class="mb-1">Reason: {{ complaint.get_reason_display }}</p>
+    {% if complaint.order %}<p class="mb-1">Order: {{ complaint.order.order_number }} (৳ {{ complaint.order.total }}, {{ complaint.order.get_status_display }})</p>{% endif %}
+    {% if complaint.product_name %}<p class="mb-1">Product: {% if complaint.product_id %}<a href="{% url 'panel:product_detail' complaint.product_id %}">{{ complaint.product_name }}</a>{% else %}{{ complaint.product_name }}{% endif %}</p>{% endif %}
+    <hr><p class="mb-0" style="white-space: pre-wrap;">{{ complaint.details }}</p>
+  </div></div></div>
+  <div class="col-lg-6">
+    <div class="card mb-3">
+      <div class="card-header">Update</div>
+      <form method="post" action="{% url 'panel:complaint_update' complaint.pk %}" class="card-body">
+        {% csrf_token %}
+        <label class="form-label" for="status">Status</label>
+        <select id="status" name="status" class="form-select mb-2">{% for value, label in choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
+        <label class="form-label" for="note">Note (needed to resolve or dismiss)</label>
+        <textarea id="note" name="note" class="form-control mb-2" rows="3" maxlength="500"></textarea>
+        <button class="btn btn-primary">Save</button>
+      </form>
+    </div>
+    <div class="card"><div class="card-header">Notes</div><ul class="list-group list-group-flush">
+      {% for n in notes %}<li class="list-group-item small">{{ n.text }}<div class="text-muted">{{ n.author_name }} &middot; {{ n.get_status_display }} &middot; {{ n.created_at|date:"d M Y, H:i" }}</div></li>
+      {% empty %}<li class="list-group-item text-muted">No notes yet.</li>{% endfor %}
+    </ul></div>
+  </div>
+</div>
+{% endblock %}

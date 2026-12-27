@@ -1,4 +1,4 @@
-{% load static %}<!DOCTYPE html>
+{% load static moderation_tags %}<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -48,6 +48,10 @@
         </a>
         <a class="seller-link {% if app == 'reports' %}active{% endif %}" href="{% url 'reports:sales_report' %}">
           <i class="bi bi-graph-up-arrow"></i> Sales and reports
+        </a>
+
+        <a class="seller-link {% if app == 'my_commission' %}active{% endif %}" href="{% url 'my_commission:list' %}">
+          <i class="bi bi-percent"></i> My commission
         </a>
 
         <div class="seller-section">Account</div>
@@ -126,6 +130,7 @@
         {% endfor %}
       {% endif %}
 
+      {% shop_notices %}
       {% block content %}{% endblock %}
     </main>
   </div>

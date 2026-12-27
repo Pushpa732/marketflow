@@ -1,0 +1,29 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}Commission | Admin panel | MarketFlow{% endblock %}
+
+{% block content %}
+<h2 class="h3 mb-1">Commission</h2>
+<p class="text-muted">All months: due ৳ {{ all_totals.due }}, paid ৳ {{ all_totals.paid }}, unpaid ৳ {{ all_totals.balance }}</p>
+{% for problem in problems %}<div class="alert alert-warning">{{ problem }} <a href="{% url 'commission:rates' %}">Set a rate</a></div>{% endfor %}
+{% if months %}
+  <form method="get" class="d-flex gap-2 mb-3">
+    <select name="month" class="form-select form-select-sm w-auto" aria-label="Month">
+      {% for m in months %}<option value="{{ m|date:'Y-m' }}" {% if m == month %}selected{% endif %}>{{ m|date:"F Y" }}</option>{% endfor %}
+    </select>
+    <button class="btn btn-primary btn-sm">Show</button>
+    <a class="btn btn-outline-secondary btn-sm" href="?month={{ month|date:'Y-m' }}&amp;export=csv">Download CSV</a>
+  </form>
+{% endif %}
+<div class="card"><div class="table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr><th>Seller</th><th class="text-end">Sales</th><th class="text-end">Refunds</th><th class="text-end">Commission</th><th class="text-end">Paid</th><th class="text-end">Balance</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for s in rows %}
+        <tr><td>{{ s.seller.username }}</td><td class="text-end">{{ s.sales_total }}</td><td class="text-end">{{ s.refund_total }}</td><td class="text-end">{{ s.commission_due }}</td><td class="text-end">{{ s.paid }}</td><td class="text-end">{{ s.balance }}</td><td>{{ s.status }}</td><td><a class="btn btn-outline-primary btn-sm" href="{% url 'commission:statement' s.pk %}">Open</a></td></tr>
+      {% empty %}<tr><td colspan="8" class="text-muted">No statements yet. They appear after a month with completed, paid orders has ended.</td></tr>{% endfor %}
+    </tbody>
+    {% if rows %}<tfoot><tr class="fw-semibold"><td>Total</td><td></td><td></td><td class="text-end">{{ month_totals.due }}</td><td class="text-end">{{ month_totals.paid }}</td><td class="text-end">{{ month_totals.balance }}</td><td></td><td></td></tr></tfoot>{% endif %}
+  </table>
+</div></div>
+{% endblock %}

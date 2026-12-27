@@ -1,0 +1,15 @@
+{% for s in suspensions %}
+  <div class="alert alert-danger">
+    <strong>{{ s.shop.name }} is suspended</strong>: {{ s.get_reason_display }}{% if s.note %}. {{ s.note }}{% endif %}
+    <div class="small">It is hidden from customers and takes no new orders. Please finish your existing orders.
+    {% if s.ends_on %}The last suspended day is {{ s.ends_on|date:"d M Y" }}.{% endif %}</div>
+  </div>
+{% endfor %}
+{% for w in warnings %}
+  <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <span><i class="bi bi-exclamation-triangle me-1"></i><strong>Warning for {{ w.shop.name }}:</strong> {{ w.message }}</span>
+    <form method="post" action="{% url 'moderation:acknowledge_warning' w.pk %}">
+      {% csrf_token %}<button class="btn btn-sm btn-outline-dark">I have read this</button>
+    </form>
+  </div>
+{% endfor %}

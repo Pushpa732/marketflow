@@ -1,0 +1,21 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}Complaints | Admin panel | MarketFlow{% endblock %}
+
+{% block content %}
+<h2 class="h3 mb-3">Complaints</h2>
+<div class="d-flex flex-wrap gap-2 mb-3">
+  {% for value, label in choices %}<a class="btn btn-sm {% if value == status %}btn-primary{% else %}btn-outline-secondary{% endif %}" href="?status={{ value }}">{{ label }}</a>{% endfor %}
+</div>
+<div class="card"><div class="table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr><th>#</th><th>Shop</th><th>Reason</th><th>Customer</th><th>Status</th><th>Sent</th></tr></thead>
+    <tbody>
+      {% for c in page %}
+        <tr><td><a href="{% url 'panel:complaint_detail' c.pk %}">#{{ c.pk }}</a></td><td>{{ c.shop.name }}</td><td>{{ c.get_reason_display }}</td><td>{{ c.customer.username }}</td><td>{{ c.get_status_display }}</td><td>{{ c.created_at|date:"d M Y" }}</td></tr>
+      {% empty %}<tr><td colspan="6" class="text-muted">No complaints here.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% include "panel/_pager.html" %}
+{% endblock %}

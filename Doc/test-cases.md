@@ -412,3 +412,20 @@
 | TC-284 | Enable restores the old state | FR-70 | Enable a disabled product (published and draft) | Published stays published; draft stays draft | As expected | Pass |
 | TC-285 | Seller sees why | FR-72 | Seller opens the dashboard alert and the notices page | Own switched-off products with reasons; no other seller's | As expected | Pass |
 | TC-286 | Only administrators moderate | FR-70 | Visitor, customer, and seller call every moderation address | Login redirect or 403; nothing changes | As expected | Pass |
+
+## Admin Panel Phases 3 to 5: Complaints, Suspensions, Commission
+
+The automated tests are in `panel/test_suspensions.py` and `commission/tests.py`.
+
+| ID | Scenario | Related Req. | Expected Result |
+|---|---|---|---|
+| TC-287 | Who may report a shop | FR-73 | Only customers who ordered from it |
+| TC-288 | Complaint queue | FR-73 | Resolving needs a note |
+| TC-289 | Warning | FR-74 | Shown until the owner acknowledges it |
+| TC-290 | Suspended shop | FR-75 | Hidden everywhere; existing orders can be finished |
+| TC-291 | Evidence | FR-70 | A removed product cannot be deleted or edited by the seller |
+| TC-292 | Repeat generation | FR-77 | No duplicates, no recalculation |
+| TC-293 | Rounding and month boundary | FR-77 | Half up per order; Asia/Dhaka months |
+| TC-294 | Refund after month end | FR-77 | Deducted from the next statement; surplus carried |
+| TC-295 | Payments | FR-78 | Partial and full; never above the balance |
+| TC-296 | Access and data leaks | FR-78 | Sellers see only their own statements |

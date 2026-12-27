@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load moderation_tags %}
 
 {% block title %}Order {{ order.order_number }} | MarketFlow{% endblock %}
 
@@ -9,11 +10,13 @@
 </div>
 <p class="text-muted">
   Placed on {{ order.created_at|date:"d M Y, H:i" }} from
-  {% if order.shop.is_published %}
+  {% shop_is_public order.shop as public %}
+  {% if public %}
     <a href="{% url 'marketplace:shop_detail' order.shop.slug %}">{{ order.shop.name }}</a>
   {% else %}
     {{ order.shop.name }}
   {% endif %}
+  &middot; <a class="link-danger" href="{% url 'report:shop' order.shop.slug %}?order={{ order.pk }}">Report this shop</a>
 </p>
 
 <div class="row g-4">

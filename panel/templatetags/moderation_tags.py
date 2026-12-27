@@ -1,6 +1,8 @@
 from django import template
 
-from ..models import ProductModeration
+from ..complaints import can_report
+from ..models import ProductModeration, ShopWarning
+from ..suspension import active_suspensions
 
 register = template.Library()
 
@@ -23,3 +25,25 @@ def moderation_notice(product):
     if product is not None and getattr(product, "pk", None):
         row = ProductModeration.objects.filter(product_id=product.pk).first()
     return {"row": row}
+
+
+@register.inclusion_tag("panel/_seller_shop_notices.html", takes_context=True)
+def shop_notices(context):
+    """Unacknowledged warnings and active suspensions of all the seller's businesses."""
+    request = context.get("request")
+    user = getattr(request, "user", None)
+    warnings, suspensions = [], []
+    if user is not None and user.is_authenticated and getattr(user, "is_seller", False):
+        warnings = ShopWarning.objects.filter(shop__owner=user, acknowledged_at__isnull=True).select_related("shop")
+        suspensions = active_suspensions().filter(shop__owner=user).select_related("shop")
+    return {"warnings": warnings, "suspensions": suspensions, "csrf_token": context.get("csrf_token")}
+
+
+@register.simple_tag(takes_context=True)
+def may_report(context, shop):
+    return can_report(context["request"].user, shop)
+
+
+@register.simple_tag
+def shop_is_public(shop):
+    return shop.is_published and not active_suspensions().filter(shop=shop).exists()

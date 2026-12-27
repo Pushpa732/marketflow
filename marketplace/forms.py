@@ -1,7 +1,8 @@
 from django import forms
 from django.db.models import Q
 
-from catalog.models import Category
+from catalog.models import Category, Product
+from panel.suspension import hide_suspended
 from shops.models import Shop
 
 SORT_CHOICES = [
@@ -44,12 +45,14 @@ class ProductFilterForm(forms.Form):
         super().__init__(*args, **kwargs)
         self.fields["category"].queryset = (
             Category.objects.filter(
-                products__is_published=True, products__shop__is_published=True
+                products__in=hide_suspended(
+                    Product.objects.filter(is_published=True, shop__is_published=True)
+                ).values("pk")
             )
             .distinct()
             .order_by("name")
         )
-        self.fields["shop"].queryset = Shop.objects.filter(is_published=True).order_by("name")
+        self.fields["shop"].queryset = hide_suspended(Shop.objects.filter(is_published=True), "pk").order_by("name")
 
         self.fields["category"].widget.attrs["class"] = "form-select"
         self.fields["shop"].widget.attrs["class"] = "form-select"

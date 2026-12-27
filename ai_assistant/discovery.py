@@ -4,6 +4,7 @@ import re
 from django.db.models import Q
 
 from catalog.models import Product
+from panel.suspension import hide_suspended
 
 MAX_KEYWORDS = 8
 MAX_RESULTS = 12
@@ -109,7 +110,7 @@ def find_products(user_words, ai_words):
         )
 
     candidates = (
-        Product.objects.filter(is_published=True, shop__is_published=True)
+        hide_suspended(Product.objects.filter(is_published=True, shop__is_published=True))
         .filter(query)
         .select_related("shop", "category")
         .prefetch_related("images")[:MAX_CANDIDATES]
