@@ -58,6 +58,7 @@
                   {% if user.is_customer %}
                     <li><a class="dropdown-item" href="{% url 'orders:order_list' %}">My orders</a></li>
                     <li><a class="dropdown-item" href="{% url 'reviews:my_reviews' %}">My reviews</a></li>
+                    <li><a class="dropdown-item" href="{% url 'accounts:my_password' %}">Change password</a></li>
                     <li><a class="dropdown-item" href="{% url 'customers:address_list' %}">My addresses</a></li>
                   {% endif %}
 

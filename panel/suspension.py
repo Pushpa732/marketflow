@@ -75,3 +75,11 @@ def warn_shop(admin, shop, message):
     row = ShopWarning.objects.create(shop=shop, message=message, created_by_name=admin.username)
     record(admin, "shop.warn", shop, message)
     return row
+
+
+def owner_is_suspended(user):
+    """True while any shop of this seller is suspended. Stops a new shop being used to get around it."""
+    return active_suspensions().filter(shop__owner=user).exists()
+
+
+BLOCKED_MESSAGE = "You cannot open or publish a business while one of your shops is suspended."

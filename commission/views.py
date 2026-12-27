@@ -9,8 +9,11 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from accounts.decorators import seller_required
+from delivery.models import Delivery
+from orders.models import Order
 from panel.moderation import ModerationError
 from panel.permissions import admin_required
+from payments.models import Payment
 
 from . import rates, services
 from .engine import generate_statements
@@ -138,3 +141,23 @@ def my_commission(request):
 def my_statement(request, pk):
     statement = _statement(pk, seller=request.user)
     return render(request, "commission/my_statement.html", _statement_context(statement))
+
+
+@admin_required
+@require_GET
+def check_report(request):
+    """Orders where commission could be avoided. Read only: it changes nothing."""
+    orders = Order.objects.select_related("shop", "shop__owner", "payment").order_by("-created_at", "-id")
+    context = {
+        "sections": [
+            ("Completed, but not marked paid", orders.filter(
+                status=Order.Status.COMPLETED,
+                payment__status__in=[Payment.Status.PENDING, Payment.Status.FAILED],
+            )[:200]),
+            ("Marked refunded", orders.filter(payment__status=Payment.Status.REFUNDED)[:200]),
+            ("Returned after a failed delivery", orders.filter(
+                status=Order.Status.CANCELLED, delivery__status=Delivery.Status.FAILED,
+            )[:200]),
+        ]
+    }
+    return render(request, "commission/check_report.html", context)

@@ -1,4 +1,5 @@
 from django import forms
+from django.core.files.uploadedfile import UploadedFile
 
 from customers.forms import PhoneField
 from customers.models import phone_validator
@@ -44,6 +45,7 @@ class ShopForm(forms.ModelForm):
         for field in self.fields.values():
             field.widget.attrs["class"] = "form-control"
         self.fields["delivery_charge"].required = False
+        self.fields["delivery_charge"].widget.attrs.update({"min": "0", "max": "5000"})
 
     def clean_name(self):
         name = self.cleaned_data["name"].strip()
@@ -52,6 +54,12 @@ class ShopForm(forms.ModelForm):
             if same_name.exclude(pk=self.instance.pk).exists():
                 raise forms.ValidationError("You already have a business with this name.")
         return name
+
+    def clean_logo(self):
+        logo = self.cleaned_data.get("logo")
+        if isinstance(logo, UploadedFile) and logo.size > 2 * 1024 * 1024:
+            raise forms.ValidationError("The logo is too large. The maximum size is 2 MB.")
+        return logo
 
     def clean_delivery_charge(self):
         charge = self.cleaned_data.get("delivery_charge")

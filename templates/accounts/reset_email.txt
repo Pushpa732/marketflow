@@ -1,0 +1,6 @@
+Hello {{ user.get_username }},
+
+Use this link to set a new MarketFlow password:
+{{ protocol }}://{{ domain }}{% url 'accounts:password_reset_confirm' uidb64=uid token=token %}
+
+If you did not ask for this, ignore this message.

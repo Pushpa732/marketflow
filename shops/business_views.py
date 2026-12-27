@@ -6,6 +6,7 @@ from django.views.decorators.http import require_POST
 
 from accounts.decorators import seller_required
 from panel.models import ProductModeration
+from panel.suspension import BLOCKED_MESSAGE, owner_is_suspended
 
 from .dashboard import business_rows
 from .forms import ShopForm
@@ -33,6 +34,10 @@ def business_list(request):
 
 @seller_required
 def business_create(request):
+    if owner_is_suspended(request.user):
+        messages.error(request, BLOCKED_MESSAGE)
+        return redirect("shops:business_list")
+
     if owned_shops(request.user).count() >= MAX_SHOPS_PER_SELLER:
         messages.error(request, f"You can have at most {MAX_SHOPS_PER_SELLER} businesses.")
         return redirect("shops:business_list")

@@ -68,6 +68,14 @@
         {% endif %}
       {% endfor %}
     {% endif %}
+
+    {% if can_return %}
+      <form method="post" action="{% url 'delivery:seller_delivery_action' order.order_number %}" onsubmit="return confirm('Cancel this order and put the items back in stock? Only do this if you have the items back.');">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="return">
+        <button type="submit" class="btn btn-danger btn-sm">Items returned: cancel order</button>
+      </form>
+    {% endif %}
   </div>
 </div>
 {% endblock %}

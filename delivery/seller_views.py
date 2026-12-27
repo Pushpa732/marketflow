@@ -13,11 +13,15 @@ from .services import (
     DeliveryActionError,
     apply_delivery_action,
     available_delivery_actions,
+    can_return,
+    return_order,
 )
 
 SUCCESS_MESSAGES = {
     "failed": "Delivery marked as failed.",
     "retry": "Delivery is on the way again.",
+    "return": "The order was cancelled and the items are back in stock. "
+              "If the customer already paid, refund them and mark the payment as refunded.",
 }
 
 
@@ -60,6 +64,7 @@ def seller_delivery(request, order_number):
         "form": form,
         "editable": editable,
         "actions": available_delivery_actions(delivery, order) if delivery else [],
+        "can_return": bool(delivery) and can_return(delivery, order),
     }
     return render(request, "delivery/seller_delivery_form.html", context)
 
@@ -76,7 +81,10 @@ def seller_delivery_action(request, order_number):
     action = request.POST.get("action", "")
 
     try:
-        apply_delivery_action(order.pk, shop, action)
+        if action == "return":
+            return_order(order.pk, shop)
+        else:
+            apply_delivery_action(order.pk, shop, action)
     except DeliveryActionError as error:
         messages.error(request, str(error))
         return redirect("delivery:seller_delivery", order_number=order.order_number)

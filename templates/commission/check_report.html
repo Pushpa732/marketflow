@@ -1,0 +1,20 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}Payments to check | Admin panel | MarketFlow{% endblock %}
+
+{% block content %}
+<h2 class="h3 mb-1">Payments to check</h2>
+<p class="text-muted">These orders are not charged commission. Ask the seller if something looks wrong.</p>
+{% for title, orders in sections %}
+  <div class="card mb-3"><div class="card-header">{{ title }}</div><div class="table-responsive">
+    <table class="table mb-0">
+      <thead><tr><th>Order</th><th>Shop</th><th>Seller</th><th>Method</th><th class="text-end">Subtotal</th><th>Placed</th></tr></thead>
+      <tbody>
+        {% for order in orders %}
+          <tr><td>{{ order.order_number }}</td><td>{{ order.shop.name }}</td><td>{{ order.shop.owner.username }}</td><td>{{ order.payment.get_method_display|default:"-" }}</td><td class="text-end">{{ order.subtotal }}</td><td>{{ order.created_at|date:"d M Y" }}</td></tr>
+        {% empty %}<tr><td colspan="6" class="text-muted">Nothing here.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div></div>
+{% endfor %}
+{% endblock %}

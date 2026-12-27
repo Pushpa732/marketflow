@@ -31,6 +31,10 @@ class ProductForm(forms.ModelForm):
             else:
                 field.widget.attrs["class"] = "form-control"
         self.fields["category"].empty_label = "Choose a category"
+        # The browser refuses negative numbers before the form is sent. The server checks them again.
+        self.fields["price"].widget.attrs["min"] = "0.01"
+        self.fields["stock"].widget.attrs["min"] = "0"
+        self.fields["low_stock_threshold"].widget.attrs["min"] = "0"
 
 
 class ProductImageForm(forms.ModelForm):

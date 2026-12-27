@@ -1,5 +1,7 @@
 from django.db import transaction
+from django.db.models import F
 
+from catalog.models import Product
 from orders.models import Order
 
 from .models import Delivery
@@ -84,3 +86,24 @@ def apply_delivery_action(order_id, shop, action):
         delivery.save(update_fields=["status", "updated_at"])
 
     return delivery
+
+def can_return(delivery, order):
+    """A failed delivery whose goods came back can close the order."""
+    return order.status == Order.Status.SHIPPED and delivery.status == Delivery.Status.FAILED
+
+
+def return_order(order_id, shop):
+    """Cancel an order after a failed delivery and put the goods back in stock."""
+    with transaction.atomic():
+        order = Order.objects.select_for_update().filter(pk=order_id, shop=shop).first()
+        if order is None:
+            raise DeliveryActionError("Order not found.")
+        delivery = Delivery.objects.select_for_update().filter(order=order).first()
+        if delivery is None or not can_return(delivery, order):
+            raise DeliveryActionError("Only a shipped order with a failed delivery can be returned.")
+
+        for item in order.items.filter(product__shop=shop):
+            Product.objects.filter(pk=item.product_id).update(stock=F("stock") + item.quantity)
+        order.status = Order.Status.CANCELLED
+        order.save(update_fields=["status", "updated_at"])
+    return order

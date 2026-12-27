@@ -4,6 +4,7 @@ from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
 from accounts.decorators import seller_required
+from panel.suspension import BLOCKED_MESSAGE, owner_is_suspended
 
 from .forms import ShopForm
 from .helpers import current_shop, select_shop
@@ -39,6 +40,8 @@ def toggle_publish(request):
     if shop.is_published:
         shop.is_published = False
         messages.success(request, "Your shop is now hidden (draft).")
+    elif owner_is_suspended(request.user):
+        messages.error(request, BLOCKED_MESSAGE)
     elif not shop.is_active:
         messages.error(request, "Reactivate this business before publishing it.")
     elif not shop.description.strip():

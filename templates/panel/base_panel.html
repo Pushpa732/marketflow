@@ -53,6 +53,9 @@
         <a class="seller-link {% if name == 'rates' %}active{% endif %}" href="{% url 'commission:rates' %}">
           <i class="bi bi-percent"></i> Rates
         </a>
+        <a class="seller-link {% if name == 'check' %}active{% endif %}" href="{% url 'commission:check' %}">
+          <i class="bi bi-search"></i> Payments to check
+        </a>
         {% block sidebar_more %}{% endblock %}
         <div class="seller-section">Site</div>
         <a class="seller-link" href="{% url 'marketplace:home' %}">
