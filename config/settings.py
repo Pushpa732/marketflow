@@ -78,6 +78,11 @@ TEMPLATES = [
         },
     },
 ]
+# SSLCommerz online payments (optional). Get test credentials from developer.sslcommerz.com.
+SSLCOMMERZ_STORE_ID = os.environ.get("SSLCOMMERZ_STORE_ID", "").strip()
+SSLCOMMERZ_STORE_PASSWORD = os.environ.get("SSLCOMMERZ_STORE_PASSWORD", "").strip()
+SSLCOMMERZ_SANDBOX = os.environ.get("SSLCOMMERZ_SANDBOX", "True") == "True"
+
 # AI assistant (optional). Everything is read from the .env file.
 AI_PROVIDER = os.environ.get("AI_PROVIDER", "none").strip().lower()  # none, ollama, or gemini
 AI_MODEL = os.environ.get("AI_MODEL", "").strip()

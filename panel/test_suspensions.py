@@ -54,7 +54,7 @@ class SuspensionTests(Base):
         self.login()
         self.add(self.shirt)
         self.suspend()
-        self.client.post(self.url, {"address": self.home.pk, "expected_total": "510.00", "payment_method": "cod"})
+        self.client.post(self.url, {"address": self.home.pk, "expected_total": "510.00", "payment_method": "cod", "agree_terms": "yes"})
         self.assertEqual(Order.objects.count(), 0)
 
     def test_nothing_on_the_shop_is_changed_and_lifting_restores_it(self):

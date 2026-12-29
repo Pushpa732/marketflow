@@ -109,6 +109,7 @@ class CompleteJourneyTest(TestCase):
             {
                 "address": address.pk,
                 "payment_method": "bkash",
+                "agree_terms": "yes",
                 "expected_total": str(summary["grand_total"]),
             },
         )

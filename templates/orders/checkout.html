@@ -2,107 +2,112 @@
 
 {% block title %}Checkout | MarketFlow{% endblock %}
 
+{% block extra_head %}
+<style>
+  .choice { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.25rem; margin-bottom: .75rem;
+            background: #fff; border: 1px solid #e5e7eb; border-radius: .9rem; cursor: pointer; }
+  .choice:has(input:checked) { border-color: #3b9fdd; background: #eaf5fd; }
+  .choice:has(input:disabled) { opacity: .55; cursor: not-allowed; }
+  .choice input { width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
+  .choice .choice-icon { width: 3.25rem; height: 2.75rem; display: flex; align-items: center; justify-content: center;
+                         background: #fff; border: 1px solid #e5e7eb; border-radius: .5rem; font-size: 1.4rem; flex-shrink: 0; }
+  .choice label { flex-grow: 1; cursor: inherit; }
+</style>
+{% endblock %}
+
 {% block content %}
-<h2 class="mb-4">Checkout</h2>
-
-<form method="post" action="{% url 'orders:checkout' %}" onsubmit="this.querySelector('button[type=submit]').disabled = true;">
-  {% csrf_token %}
-  <input type="hidden" name="expected_total" value="{{ summary.grand_total }}">
-
-  <div class="row g-4">
-    <div class="col-lg-7">
-      <div class="card mb-4">
-        <div class="card-header">1. Delivery address</div>
-        <div class="card-body">
-          {% if addresses %}
-            {% for address in addresses %}
-              <div class="form-check mb-3">
-                <input class="form-check-input" type="radio" name="address" id="address{{ address.pk }}" value="{{ address.pk }}" required {% if address.pk == selected_address_id %}checked{% endif %}>
-                <label class="form-check-label" for="address{{ address.pk }}">
-                  <strong>{{ address.full_name }}</strong>
-                  {% if address.is_default %}<span class="badge bg-success">Default</span>{% endif %}
-                  <br>
-                  {{ address.address_line }}, {{ address.city }}
-                  <br>
-                  <span class="text-muted">Phone: {{ address.phone }}</span>
-                </label>
-              </div>
-            {% endfor %}
-            <a href="{% url 'customers:address_create' %}?next={% url 'orders:checkout' %}" class="btn btn-outline-secondary btn-sm">Add another address</a>
-          {% else %}
-            <div class="alert alert-warning mb-0">
-              You have no saved delivery address.
-              <a href="{% url 'customers:address_create' %}?next={% url 'orders:checkout' %}" class="alert-link">Add a delivery address</a>
-              to continue.
-            </div>
-          {% endif %}
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">2. Payment method</div>
-        <div class="card-body">
-          {% for option in payment_options %}
-            <div class="form-check mb-2">
-              <input class="form-check-input" type="radio" name="payment_method" id="pay_{{ option.value }}" value="{{ option.value }}" {% if option.value == selected_payment_method %}checked{% endif %} {% if not option.available %}disabled{% endif %}>
-              <label class="form-check-label" for="pay_{{ option.value }}">
-                {{ option.label }}
-                {% if not option.available %}
-                  <span class="text-muted small">(not accepted by {{ option.blocking_shops|join:", " }})</span>
-                {% endif %}
-              </label>
-            </div>
-          {% endfor %}
-          <p class="small text-muted mt-3 mb-0">
-            For bKash and Nagad, you send the money yourself and then enter the transaction ID on the order page.
-            MarketFlow never asks for your PIN, password, or card details.
-          </p>
-        </div>
-      </div>
-    </div>
-
-    <div class="col-lg-5">
-      <div class="card">
-        <div class="card-header">3. Order summary</div>
-        <div class="card-body">
-          <p class="small text-muted">
-            Your cart has items from {{ groups|length }} shop{{ groups|length|pluralize }},
-            so {{ groups|length }} separate order{{ groups|length|pluralize }} will be created.
-          </p>
-
-          {% for group in groups %}
-            <h6 class="mt-3">{{ group.shop.name }}</h6>
-            <ul class="list-unstyled small mb-2">
-              {% for line in group.lines %}
-                <li class="d-flex justify-content-between">
-                  <span>{{ line.quantity }} × {{ line.product.name }}</span>
-                  <span>৳ {{ line.line_total }}</span>
-                </li>
-              {% endfor %}
-            </ul>
-            <div class="d-flex justify-content-between small">
-              <span>Items</span><span>৳ {{ group.subtotal }}</span>
-            </div>
-            <div class="d-flex justify-content-between small">
-              <span>Delivery</span>
-              <span>{% if group.delivery_charge == 0 %}Free{% else %}৳ {{ group.delivery_charge }}{% endif %}</span>
-            </div>
-            <div class="d-flex justify-content-between fw-bold">
-              <span>Order total</span><span>৳ {{ group.total }}</span>
-            </div>
-            {% if not forloop.last %}<hr>{% endif %}
-          {% endfor %}
-
-          <hr>
-          <div class="d-flex justify-content-between"><span>Items total</span><span>৳ {{ summary.items_total }}</span></div>
-          <div class="d-flex justify-content-between"><span>Delivery total</span><span>৳ {{ summary.delivery_total }}</span></div>
-          <div class="d-flex justify-content-between fs-5 fw-bold mt-1"><span>You pay</span><span>৳ {{ summary.grand_total }}</span></div>
-
-          <button type="submit" class="btn btn-primary w-100 mt-3" {% if not addresses %}disabled{% endif %}>Place order</button>
-          <a href="{% url 'cart:detail' %}" class="btn btn-outline-secondary w-100 mt-2">Back to cart</a>
-        </div>
-      </div>
-    </div>
+<div class="mx-auto" style="max-width: 640px;">
+  <div class="d-flex align-items-center mb-4">
+    <a href="{% url 'cart:detail' %}" class="fs-4 text-secondary" aria-label="Back to cart"><i class="bi bi-arrow-left"></i></a>
+    <h2 class="flex-grow-1 text-center mb-0">Checkout</h2>
   </div>
-</form>
+
+  <form method="post" action="{% url 'orders:checkout' %}" onsubmit="this.querySelector('button[type=submit]').disabled = true;">
+    {% csrf_token %}
+    <input type="hidden" name="expected_total" value="{{ summary.grand_total }}">
+
+    <h5 class="mb-3">Delivery address</h5>
+    {% for address in addresses %}
+      <div class="choice align-items-start">
+        <input class="form-check-input mt-1" type="radio" name="address" id="address{{ address.pk }}" value="{{ address.pk }}" required {% if address.pk == selected_address_id %}checked{% endif %}>
+        <label for="address{{ address.pk }}">
+          <i class="bi bi-person-fill me-2 text-secondary"></i><strong>{{ address.full_name }}</strong>
+          {% if address.is_default %}<span class="badge rounded-pill text-bg-light text-primary">Default</span>{% endif %}<br>
+          <i class="bi bi-telephone-fill me-2 text-secondary"></i>{{ address.phone }}<br>
+          <i class="bi bi-geo-alt-fill me-2 text-secondary"></i>{{ address.address_line }}, {{ address.city }}
+        </label>
+        <div class="d-flex gap-2">
+          <a class="btn btn-light btn-sm" aria-label="Edit address" href="{% url 'customers:address_edit' address.pk %}?next={% url 'orders:checkout' %}"><i class="bi bi-pencil"></i></a>
+          <a class="btn btn-light btn-sm" aria-label="Delete address" href="{% url 'customers:address_delete' address.pk %}"><i class="bi bi-trash"></i></a>
+        </div>
+      </div>
+    {% empty %}
+      <div class="alert alert-warning">You have no saved delivery address. Add a delivery address to continue.</div>
+    {% endfor %}
+    <a href="{% url 'customers:address_create' %}?next={% url 'orders:checkout' %}" class="btn btn-outline-primary btn-sm mb-4">
+      <i class="bi bi-plus-lg"></i> Add address
+    </a>
+
+    <h5 class="mb-3">Shipping method</h5>
+    <div class="choice">
+      <input class="form-check-input" type="radio" checked aria-label="Seller delivery">
+      <span class="choice-icon"><i class="bi bi-truck"></i></span>
+      <label><strong>Delivery by the seller</strong><br><span class="small text-muted">The seller picks the courier</span></label>
+      <strong class="text-nowrap">{% if summary.delivery_total == 0 %}Free{% else %}৳ {{ summary.delivery_total }}{% endif %}</strong>
+    </div>
+
+    <h5 class="mt-4 mb-3">Choose payment method</h5>
+    {% for option in payment_options %}
+      {% if option.value != "nagad" or option.available %}
+        <label class="choice" for="pay_{{ option.value }}">
+          <input class="form-check-input" type="radio" name="payment_method" id="pay_{{ option.value }}" value="{{ option.value }}" {% if option.value == selected_payment_method %}checked{% endif %} {% if not option.available %}disabled{% endif %}>
+          <span class="choice-icon">
+            <i class="bi {% if option.value == 'cod' %}bi-cash-stack text-warning{% elif option.value == 'sslcommerz' %}bi-credit-card-2-front text-primary{% else %}bi-phone text-danger{% endif %}"></i>
+          </span>
+          <span class="flex-grow-1">
+            <strong>{% if option.value == "cod" %}Cash Payment{% else %}{{ option.label }}{% endif %}</strong><br>
+            <span class="small text-muted">
+              {% if not option.available %}
+                {% if option.value == "sslcommerz" %}Not set up yet{% else %}Not accepted by {{ option.blocking_shops|join:", " }}{% endif %}
+              {% elif option.value == "cod" %}Cash on delivery
+              {% elif option.value == "sslcommerz" %}Cards, mobile banking and net banking
+              {% else %}Send money, then enter the transaction ID
+              {% endif %}
+            </span>
+          </span>
+        </label>
+      {% endif %}
+    {% endfor %}
+
+    <h5 class="mt-4 mb-3">Order summary</h5>
+    <div class="card mb-3">
+      <div class="card-body">
+        {% if groups|length > 1 %}
+          <p class="small text-muted">Items from {{ groups|length }} shops, so {{ groups|length }} separate orders will be created.</p>
+        {% endif %}
+        {% for group in groups %}
+          <h6>{{ group.shop.name }}</h6>
+          {% for line in group.lines %}
+            <div class="d-flex justify-content-between small"><span>{{ line.quantity }} × {{ line.product.name }}</span><span>৳ {{ line.line_total }}</span></div>
+          {% endfor %}
+          <div class="d-flex justify-content-between small text-muted mb-2">
+            <span>Delivery</span><span>{% if group.delivery_charge == 0 %}Free{% else %}৳ {{ group.delivery_charge }}{% endif %}</span>
+          </div>
+        {% endfor %}
+        <hr>
+        <div class="d-flex justify-content-between"><span>Items total</span><span>৳ {{ summary.items_total }}</span></div>
+        <div class="d-flex justify-content-between"><span>Delivery total</span><span>৳ {{ summary.delivery_total }}</span></div>
+        <div class="d-flex justify-content-between fs-5 fw-bold"><span>You pay</span><span>৳ {{ summary.grand_total }}</span></div>
+      </div>
+    </div>
+
+    <div class="form-check mb-3">
+      <input class="form-check-input" type="checkbox" name="agree_terms" id="agree_terms" value="yes" required>
+      <label class="form-check-label" for="agree_terms">
+        I agree to the <a href="{% url 'marketplace:terms' %}" target="_blank">Terms &amp; Conditions</a>
+      </label>
+    </div>
+    <button type="submit" class="btn btn-primary btn-lg w-100" {% if not addresses %}disabled{% endif %}>Place Order</button>
+  </form>
+</div>
 {% endblock %}

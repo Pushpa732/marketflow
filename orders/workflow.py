@@ -4,6 +4,7 @@ from django.utils import timezone
 
 from catalog.models import Product
 from delivery.models import Delivery
+from payments.models import Payment
 
 from .models import Order
 
@@ -102,6 +103,14 @@ def apply_seller_action(order_id, shop, action):
             )
 
         if action == "confirm":
+            unpaid_online = Payment.objects.filter(
+                order=order, method=Payment.Method.SSLCOMMERZ
+            ).exclude(status=Payment.Status.PAID)
+            if unpaid_online.exists():
+                raise OrderTransitionError(
+                    "The customer has not completed the online payment yet, so this order "
+                    "cannot be confirmed."
+                )
             _deduct_stock(order)
         elif action == "ship":
             _start_delivery(order)

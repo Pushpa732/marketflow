@@ -58,7 +58,7 @@ class NegativeNumberTests(CheckoutTestBase):
         self.add(self.shirt, 500)
         self.assertEqual(self.client.session["cart"], {str(self.shirt.pk): 10})  # limited to the stock
         Product.objects.filter(pk=self.shirt.pk).update(stock=0)
-        self.client.post(self.url, {"address": self.home.pk, "expected_total": "4560.00", "payment_method": "cod"})
+        self.client.post(self.url, {"address": self.home.pk, "expected_total": "4560.00", "payment_method": "cod", "agree_terms": "yes"})
         self.add(self.shirt, 1)
         self.assertEqual(Order.objects.count(), 0)
         self.assertEqual(self.client.session["cart"], {})

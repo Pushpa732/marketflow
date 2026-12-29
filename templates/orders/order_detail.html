@@ -99,7 +99,9 @@
           <p class="mb-2">Amount: <strong>৳ {{ payment.amount }}</strong></p>
 
           {% if order.status == "cancelled" or order.status == "rejected" %}
-            {% if payment.status == "paid" %}
+            {% if payment.status == "paid" and payment.method == "sslcommerz" %}
+              <p class="small text-danger mb-0">This order is {{ order.get_status_display|lower }}. MarketFlow will refund your payment.</p>
+            {% elif payment.status == "paid" %}
               <p class="small text-danger mb-0">
                 This order is {{ order.get_status_display|lower }}. Your payment was received, so please contact
                 {{ order.shop.name }}{% if order.shop.contact_phone %} on {{ order.shop.contact_phone }}{% endif %}
@@ -116,6 +118,12 @@
             <p class="small text-success mb-0">
               Payment confirmed{% if payment.paid_at %} on {{ payment.paid_at|date:"d M Y" }}{% endif %}.
             </p>
+          {% elif payment.method == "sslcommerz" and payment.status != "refunded" %}
+            <form method="post" action="{% url 'payments:start_online_payment' order.order_number %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-primary w-100">Pay online (SSLCommerz)</button>
+            </form>
+            <p class="small text-muted mt-2 mb-0">The seller can confirm your order after the payment is complete.</p>
           {% elif payment.status == "failed" %}
             <p class="small text-danger mb-0">
               {{ order.shop.name }} could not verify this payment.

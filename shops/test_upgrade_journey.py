@@ -12,7 +12,7 @@ class UpgradeJourneyTests(BusinessTestBase):
         page = self.client.get(self.url)
         return self.client.post(
             self.url,
-            {"address": str(self.home.pk), "expected_total": str(page.context["summary"]["grand_total"])},
+            {"address": str(self.home.pk), "expected_total": str(page.context["summary"]["grand_total"]), "agree_terms": "yes"},
         )
 
     def test_one_checkout_with_products_of_two_businesses_of_the_same_seller(self):

@@ -15,7 +15,7 @@ class PlaceOrderTestBase(CheckoutTestBase):
         if expected_total == "auto":
             page = self.client.get(self.url)
             expected_total = str(page.context["summary"]["grand_total"])
-        data = {"address": str((address or self.home).pk), "expected_total": expected_total}
+        data = {"address": str((address or self.home).pk), "expected_total": expected_total, "agree_terms": "yes"}
         data.update(extra)
         return self.client.post(self.url, data, follow=follow)
 

@@ -46,6 +46,10 @@
         <a class="seller-link {% if name == 'complaint_list' or name == 'complaint_detail' %}active{% endif %}" href="{% url 'panel:complaint_list' %}">
           <i class="bi bi-flag"></i> Complaints
         </a>
+        <div class="seller-section">Payments</div>
+        <a class="seller-link {% if name == 'online_payments' %}active{% endif %}" href="{% url 'panel:online_payments' %}">
+          <i class="bi bi-credit-card"></i> Online payments
+        </a>
         <div class="seller-section">Commission</div>
         <a class="seller-link {% if name == 'overview' or name == 'statement' %}active{% endif %}" href="{% url 'commission:overview' %}">
           <i class="bi bi-cash-coin"></i> Statements

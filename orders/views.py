@@ -8,6 +8,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from accounts.decorators import customer_required
 from cart.cart import Cart, summarize
 from payments.models import Payment
+from payments.views import gateway_redirect
 
 from .models import Order
 from .services import OrderPlacementError, place_orders
@@ -24,7 +25,9 @@ def _parse_money(text):
 def _payment_options(groups):
     """The payment methods, and which ones every shop in the cart accepts."""
     options = []
-    for value, label in Payment.Method.choices:
+    order = [Payment.Method.COD, Payment.Method.SSLCOMMERZ, Payment.Method.BKASH, Payment.Method.NAGAD]
+    for value in order:
+        label = value.label
         blocking_shops = [
             group["shop"].name
             for group in groups
@@ -57,6 +60,10 @@ def _place_order(request, cart, groups, addresses):
         messages.error(request, "Please choose a delivery address.")
         return redirect("orders:checkout")
 
+    if not request.POST.get("agree_terms"):
+        messages.error(request, "Please agree to the Terms and Conditions to place your order.")
+        return redirect("orders:checkout")
+
     payment_method = request.POST.get("payment_method") or Payment.Method.COD
 
     try:
@@ -74,9 +81,13 @@ def _place_order(request, cart, groups, addresses):
     cart.clear()
     label = "order" if len(orders) == 1 else "orders"
     text = f"Thank you! {len(orders)} {label} placed. The sellers will confirm your {label} soon."
-    if payment_method != Payment.Method.COD:
+    if payment_method == Payment.Method.SSLCOMMERZ:
+        text += " Open each order and press Pay online."
+    elif payment_method != Payment.Method.COD:
         text += " Open each order to send your payment and enter the transaction ID."
     messages.success(request, text)
+    if payment_method == Payment.Method.SSLCOMMERZ and len(orders) == 1:
+        return gateway_redirect(request, orders[0].payment)
     return redirect("orders:order_list")
 
 

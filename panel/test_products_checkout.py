@@ -18,5 +18,5 @@ class DisabledProductCannotBeBoughtTests(CheckoutTestBase):
         moderation.restrict_product(admin, self.shirt, "disabled", "prohibited", "")
 
         self.assertEqual(self.client.get(reverse("cart:detail")).status_code, 200)
-        self.client.post(reverse("orders:checkout"), {"address": str(self.home.pk), "expected_total": "510.00"})
+        self.client.post(reverse("orders:checkout"), {"address": str(self.home.pk), "expected_total": "510.00", "agree_terms": "yes"})
         self.assertEqual(Order.objects.count(), 0)

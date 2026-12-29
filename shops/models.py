@@ -73,7 +73,10 @@ class Shop(models.Model):
         super().save(*args, **kwargs)
 
     def accepts_payment_method(self, method):
-        """Cash on delivery is always accepted. bKash and Nagad need a receiving number."""
+        """Cash on delivery is always accepted. bKash and Nagad need a receiving number.
+        SSLCommerz is collected by the platform, so it only needs the site's credentials."""
+        if method == "sslcommerz":
+            return bool(settings.SSLCOMMERZ_STORE_ID and settings.SSLCOMMERZ_STORE_PASSWORD)
         if method == "cod":
             return True
         if method == "bkash":

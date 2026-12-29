@@ -120,6 +120,8 @@
 
           {% if payment.method == "cod" %}
             <p class="small text-muted">Collect ৳ {{ payment.amount }} in cash when the order is delivered.</p>
+          {% elif payment.method == "sslcommerz" %}
+            <p class="small text-muted">{% if payment.status == "paid" %}Paid online to MarketFlow (reference {{ payment.transaction_id }}).{% else %}Waiting for the customer to pay online.{% endif %}</p>
           {% elif payment.transaction_id %}
             <p class="small">Transaction ID sent by the customer: <strong>{{ payment.transaction_id }}</strong>. Check it in your {{ payment.get_method_display }} account.</p>
           {% else %}

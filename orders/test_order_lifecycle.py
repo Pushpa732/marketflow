@@ -28,6 +28,7 @@ class LifecycleTestBase(CheckoutTestBase):
             {
                 "address": address.pk,
                 "payment_method": method,
+                "agree_terms": "yes",
                 "expected_total": str(page.context["summary"]["grand_total"]),
             },
         )
@@ -250,6 +251,7 @@ class StockAndIsolationTests(LifecycleTestBase):
             {
                 "address": self.home.pk,
                 "payment_method": "cod",
+                "agree_terms": "yes",
                 "expected_total": str(page.context["summary"]["grand_total"]),
             },
         )

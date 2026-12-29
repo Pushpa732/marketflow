@@ -13,6 +13,7 @@ class Payment(models.Model):
         COD = "cod", "Cash on delivery"
         BKASH = "bkash", "bKash"
         NAGAD = "nagad", "Nagad"
+        SSLCOMMERZ = "sslcommerz", "SSLCommerz"
 
     class Status(models.TextChoices):
         PENDING = "pending", "Pending"

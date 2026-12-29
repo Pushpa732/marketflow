@@ -1,0 +1,52 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}Online payments | MarketFlow{% endblock %}
+
+{% block content %}
+<h2 class="mb-3">Online payments</h2>
+
+<div class="card mb-4">
+  <div class="card-header">Refunds needed</div>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Order</th><th>Shop</th><th>Reference</th><th class="text-end">Amount</th><th></th></tr></thead>
+      <tbody>
+        {% for payment in to_refund %}
+          <tr>
+            <td>{{ payment.order.order_number }}</td><td>{{ payment.order.shop.name }}</td>
+            <td>{{ payment.transaction_id }}</td><td class="text-end">৳ {{ payment.amount }}</td>
+            <td class="text-end">
+              <form method="post" action="{% url 'panel:mark_refunded' payment.pk %}" onsubmit="return confirm('Have you already refunded this in SSLCommerz?');">
+                {% csrf_token %}<button class="btn btn-outline-danger btn-sm">Mark as refunded</button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="text-muted">No refunds are waiting.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">Payments received</div>
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead><tr><th>Paid on</th><th>Order</th><th>Shop</th><th>Status</th><th class="text-end">Amount</th></tr></thead>
+      <tbody>
+        {% for payment in page %}
+          <tr>
+            <td>{{ payment.paid_at|date:"d M Y, H:i" }}</td><td>{{ payment.order.order_number }}</td>
+            <td>{{ payment.order.shop.name }}</td><td>{{ payment.get_status_display }}</td>
+            <td class="text-end">৳ {{ payment.amount }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="text-muted">No online payments yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include "panel/_pager.html" %}
+{% endblock %}

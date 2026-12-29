@@ -36,6 +36,9 @@ def check_payment_action(payment, order, action):
     if action not in ACTIONS:
         return "This action is not available."
 
+    if payment.method == Payment.Method.SSLCOMMERZ:
+        return "Online payments are handled by MarketFlow."
+
     order_is_closed = order.status in CLOSED_ORDER_STATUSES
 
     if action == "paid":
@@ -71,6 +74,8 @@ def check_payment_action(payment, order, action):
 def available_payment_actions(payment, order):
     """The buttons to show for this payment, with a hint when one is not possible yet."""
     buttons = []
+    if payment.method == Payment.Method.SSLCOMMERZ:
+        return buttons  # the seller cannot change an online payment
     for action in ACTIONS_BY_STATUS[payment.status]:
         error = check_payment_action(payment, order, action)
         buttons.append(
@@ -108,3 +113,19 @@ def apply_payment_action(order_id, shop, action):
         payment.save(update_fields=["status", "paid_at", "updated_at"])
 
     return payment
+
+def record_gateway_payment(payment_pk, tran_id):
+    """Mark an online payment as paid. Call only after SSLCommerz has confirmed it.
+
+    Returns True if this call changed it. A repeated callback changes nothing.
+    """
+    with transaction.atomic():
+        payment = Payment.objects.select_for_update().get(
+            pk=payment_pk, method=Payment.Method.SSLCOMMERZ
+        )
+        if payment.status not in (Payment.Status.PENDING, Payment.Status.FAILED):
+            return False
+        payment.status = Payment.Status.PAID
+        payment.transaction_id = tran_id
+        payment.save(update_fields=["status", "transaction_id", "paid_at", "updated_at"])
+    return True
